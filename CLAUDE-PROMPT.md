@@ -29,25 +29,32 @@ SETUP
   RPC lists and Multicall3: `createPublicClient({ chain: chains[id], transport: http() })`.
 
 CHAINS - support all of them, never hard-code one
-- Deployed: Robinhood Chain 4663, Base 8453, Arc 5042, Sepolia 11155111 (testnet). Iterate
-  `supportedChainIds` instead of listing ids, so a chain added in a later SDK version works
-  without code changes. `chains` also includes Anubis 6714, which is registered but NOT
-  deployed; only `isSupportedChain(id)` decides whether PeddleSwap contracts exist there.
+- Deployed: Robinhood Chain 4663, Base 8453, Arc 5042, Anubis Chain 6714, Sepolia 11155111
+  (testnet). Iterate `supportedChainIds` instead of listing ids, so a chain added in a later
+  SDK version works without code changes. `chains` also includes Elysium 1339, which is
+  registered but NOT deployed; only `isSupportedChain(id)` decides whether PeddleSwap
+  contracts exist there.
 - `addresses[chainId]` is typed per chain. A `number` from a wallet (useChainId, wallet
   events) must be narrowed with `if (!isSupportedChain(chainId)) ...` first. Never write
   `addresses[chainId as SupportedChainId]`: on an unsupported chain it yields undefined and
   a transaction can go to the zero address.
 - Not every contract is on every chain. Check with `"key" in addresses[id]`:
     tokenFactory (retired launchpad): 4663 and 11155111 only (new launches run on Peddles, @peddles/sdk)
-    limitOrders:              8453, 5042 and 11155111 only
+    lockFeeToken (the token the lock fee is paid in): 6714 only
   Everything else (v2Factory, v2Router, v3Factory, v3PoolDeployer, positionManager,
   swapRouter02, swapRouter, quoterV2, quoter, mixedRouteQuoter, tickLens, lockerERC20,
-  lockerERC721, feeRouter, dynamicFeeModule, v3FeeAdapter, tokenValidator,
-  interfaceMulticall, weth9, tokenDescriptor) is on all four.
+  lockerERC721, feeRouter, limitOrders, dynamicFeeModule, v3FeeAdapter, tokenValidator,
+  interfaceMulticall, weth9, tokenDescriptor) is on all five.
 - Arc 5042: the gas coin is USDC with 18 decimals natively, and the same balance is the
   ERC-20 at 0x3600000000000000000000000000000000000000 with 6. Trade the ERC-20 like any
   token; never mix the two precisions. `addresses[5042].weth9` is PeddleSwap's own wrapped
   USDC (Arc ships none).
+- Anubis 6714: the gas coin is DAI, and the same balance is the ERC-20 at
+  0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14 (18 decimals). Trade it as that token. NEVER
+  send native value on Anubis: a call carrying value fails with "insufficient funds for
+  transfer", so no `...ETH` router function, no `weth9.deposit()`, no `unwrapWETH9`.
+  `addresses[6714].weth9` is only what the routers were built with; no pool uses it.
+  Multicall3 is not at the usual address there; `chains[6714]` declares the right one.
 - WETH differs per chain: always `addresses[id].weth9`, never a constant.
 - Show users which chain each item is on (chain name/logo), and switch the wallet to that
   chain only when they act, not when they browse.
@@ -65,6 +72,7 @@ QUOTES AND SWAPS (V3)
   amountOutMinimum from the quote minus the user's slippage; never 0 in production.
 - Approve the ERC20 to `addresses[id].swapRouter02` first. For native ETH in, send value
   and use weth9 as tokenIn; for native ETH out, add `unwrapWETH9` in the same multicall.
+  Not on Arc or Anubis: there the gas coin is traded as its ERC-20, token to token.
 
 V2
 - Router `addresses[id].v2Router`: `getAmountsOut(amountIn, path)` to quote,
@@ -93,13 +101,17 @@ LOCKER
   before sending; do not hard-code it (the owner can change it; 0.03 ETH today).
 - TRAP: the lockers on Robinhood Chain (4663) and Sepolia predate the fee-token option, so
   `feeToken()` reverts there. On every chain, call it inside try/catch: a revert or the
-  zero address both mean the fee is paid in the native coin (ETH on all three today).
+  zero address both mean the fee is paid in the native coin as `msg.value`.
+- Anubis (6714) is the one chain where `feeToken()` answers a token: DAI, also published
+  as `addresses[6714].lockFeeToken`. There, approve the locker for `lockFee()` of that
+  token (`lockFeeTokenAbi`) and send NO value: value makes the lock revert.
 - Early unlock always reverts; there is no admin unlock by design.
 
 READING LOGS / INDEXING
 - Start backfills at `deploymentBlock[id]`. On Robinhood Chain, `block.number` inside a
   contract is a different numbering from `eth_blockNumber`/`eth_getLogs` (about 35M apart);
-  always range logs by `eth_blockNumber`. Keep log ranges at 5,000 blocks or fewer.
+  always range logs by `eth_blockNumber`. Keep log ranges at 5,000 blocks or fewer. On
+  Anubis pass both ends as block numbers: its endpoints refuse `toBlock: "latest"`.
 
 QUALITY BAR
 - TypeScript strict, no `any` for addresses, no `as` casts on chain ids.

@@ -40,7 +40,7 @@ describe("addresses", () => {
   it("ships every deployed chain", () => {
     // Numeric comparator, not the default: `sort()` stringifies, and as strings
     // "11155111" sorts before "4663". The same trap `sortTokens` exists to avoid.
-    expect([...chainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 8453, 11155111]);
+    expect([...chainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 11155111]);
   });
 
   it.each(chainIds)("chain %i has every universal contract", (id) => {
@@ -108,6 +108,9 @@ describe("addresses", () => {
     expect(deploymentBlock[4663]).toBe(61044184n);
     expect(deploymentBlock[8453]).toBe(51852486n);
     expect(deploymentBlock[5042]).toBe(23924361n);
+    // Anubis: the V2 factory, the first CREATE of the broadcast. The record says 18380937,
+    // eleven blocks earlier, which is the block the script read before sending anything.
+    expect(deploymentBlock[6714]).toBe(18380948n);
   });
 
   it("narrows a plain number through isSupportedChain", () => {
@@ -121,7 +124,7 @@ describe("addresses", () => {
     if (isSupportedChain(fromWallet)) {
       expect(addresses[fromWallet].swapRouter02).toMatch(/^0x[0-9a-fA-F]{40}$/);
     }
-    expect([...supportedChainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 8453, 11155111]);
+    expect([...supportedChainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 11155111]);
   });
 
   it("declares multicall3 so viem can batch", () => {
@@ -134,26 +137,46 @@ describe("addresses", () => {
     expect(chains[11155111].contracts?.multicall3?.address).toBeDefined();
   });
 
-  it("registers Anubis without publishing addresses for it", () => {
-    // Registered, not deployed: the viem definition ships so a client can be built, but
-    // until contracts/deployments/6714.json exists and the package is regenerated there
-    // is nothing to call, and isSupportedChain must say so.
+  it("ships Anubis with DAI as the gas coin and its own Multicall3", () => {
+    // Deployed 2026-11-05. Until then this test asserted the opposite: registered, with
+    // no addresses.
     expect(chains[6714].id).toBe(6714);
-    expect(isSupportedChain(6714)).toBe(false);
-    expect(Object.keys(addresses).map(Number)).not.toContain(6714);
-    expect(chains[6714].rpcUrls.default.http.length).toBeGreaterThan(0);
+    expect(isSupportedChain(6714)).toBe(true);
+    expect(chains[6714].rpcUrls.default.http).toEqual([
+      "https://rpc.anubispace.org",
+      "https://rpc1.anubispace.org",
+    ]);
     // Anubis pays gas in DAI, and its Multicall3 is not at the canonical address.
-    expect(chains[6714].nativeCurrency.symbol).toBe("DAI");
+    expect(chains[6714].nativeCurrency).toMatchObject({ symbol: "DAI", decimals: 18 });
     expect(chains[6714].contracts?.multicall3?.address).toBe(
       "0x2BaB36196519Ce9Cc31Bc4899FCBB8124A413b02",
     );
     expect(chains[8453].contracts?.multicall3?.address.toLowerCase()).toBe(
       "0xca11bde05977b3631167028862be2a173976ca11",
     );
+    expect(addresses[6714]).toHaveProperty("limitOrders");
+    expect(addresses[6714]).not.toHaveProperty("tokenFactory");
+    expect(addresses[6714]).not.toHaveProperty("launchpadFee");
+  });
+
+  it("names the token Anubis's lockers charge their fee in, and on no other chain", () => {
+    // DAI, the gas coin, as the ERC-20 it also is: native value cannot be sent on Anubis,
+    // so the lockers take the fee as a token. Everywhere else the fee is native value and
+    // the key is absent, which the per-chain typing turns into a compile error.
+    expect(addresses[6714].lockFeeToken).toBe("0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14");
+    for (const id of chainIds) {
+      expect("lockFeeToken" in addresses[id], `${id} lockFeeToken`).toBe(id === 6714);
+    }
+    // It is not the wrapped native the routers were built with.
+    expect(addresses[6714].weth9).not.toBe(addresses[6714].lockFeeToken);
+    const names = abis.lockFeeTokenAbi.map((item) => ("name" in item ? item.name : ""));
+    for (const fn of ["approve", "allowance", "balanceOf", "decimals", "symbol"]) {
+      expect(names, fn).toContain(fn);
+    }
   });
 
   it("registers Elysium without publishing addresses for it", () => {
-    // Registered 2026-11-05, not deployed: same gate as Anubis. Its coin's symbol is not
+    // Registered 2026-11-05, not deployed: the gate Anubis was behind until that day. Its coin's symbol is not
     // asserted here on purpose, so the definition stays the one place that names it.
     expect(chains[1339].id).toBe(1339);
     expect(isSupportedChain(1339)).toBe(false);
@@ -175,7 +198,7 @@ describe("addresses", () => {
   });
 
   it("has a limit-order book on every chain since Robinhood Chain got one (2026-10-03)", () => {
-    for (const id of [4663, 8453, 5042, 11155111] as const) expect(addresses[id]).toHaveProperty("limitOrders");
+    for (const id of [4663, 8453, 5042, 6714, 11155111] as const) expect(addresses[id]).toHaveProperty("limitOrders");
   });
 
   it("ships Arc with its own wrapped native and USDC as the gas coin", () => {

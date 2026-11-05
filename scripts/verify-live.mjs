@@ -82,6 +82,10 @@ const PROBES = [
   ["v3PoolDeployer", "v3PoolDeployerAbi", "factory", "v3Factory"],
   ["weth9", "weth9Abi", "decimals"],
   ["weth9", "weth9Abi", "symbol"],
+  // Anubis only: the token its lockers charge their fee in. Absent, and skipped, wherever
+  // the fee is native value.
+  ["lockFeeToken", "lockFeeTokenAbi", "symbol"],
+  ["lockFeeToken", "lockFeeTokenAbi", "decimals"],
 ];
 
 /** No zero-argument views to read, so the most that can be checked is that code exists. */

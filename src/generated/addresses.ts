@@ -111,6 +111,31 @@ export const addresses = {
     v3PoolDeployer: "0x37bc0bd4250c334d12D9163c6c499bcB26C138A9",
     weth9: "0x0482B678A56c65Bb96Aa82576d8B50a178a35613",
   },
+  /** Anubis Chain (6714) — deployed at block 18380937. */
+  6714: {
+    dynamicFeeModule: "0x0224466eb95187bBD45dFB8Eb24c6Fc2488c3fB4",
+    feeRouter: "0x77351313c1D481f822cA4F6DB885c48d1Dc2c2B1",
+    interfaceMulticall: "0xBFbb42E67096c4E90dDDF1Cb3cA5e66F118Ae535",
+    limitOrders: "0xb4E63cB4D4F742edC4CF77D489F27b50F421E894",
+    lockerERC20: "0xCe5FC260AA94Ea7A745A9981BA5451C7A6078f45",
+    lockerERC721: "0xF96423C53030DFF9B8bfc2aE4cF329ee29f20a16",
+    lockFeeToken: "0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14",
+    mixedRouteQuoter: "0xd6b1c716Fcd024c81212D4aCE1E879C920df1b51",
+    positionManager: "0xeAbb09403f6Ee4215E4F4729c0da6cb9E4434929",
+    quoter: "0x6C79f695A3D24C3d18da428c238a66C6a9735c11",
+    quoterV2: "0xb50f19D4415319BC9301F05EF99b478086178e54",
+    swapRouter: "0x0c3cAdD433D707e7466D7564B5767C81dC94119c",
+    swapRouter02: "0xF5f2176D808e226A29C7DB72DC4597c7dA3d10DD",
+    tickLens: "0x2122595e3d8E5a39F9C570325F5c5AAdDbcbf80E",
+    tokenDescriptor: "0x8DD46a3c9dB902d7c84d04e9b5ea0B97e394a535",
+    tokenValidator: "0x58bC38bc1B8B5dF5eDA9f0e15e45d3c0db9Ec80a",
+    v2Factory: "0x3ca4C9F740003bCd7fEbF5d4C7c2956E5860D803",
+    v2Router: "0x7E3dDb385ce7c0492f34b3f2D2eFe6E698486B75",
+    v3Factory: "0xE645978542a389697c235763DacD2eb960295656",
+    v3FeeAdapter: "0xFf0b7957Ebe00Dd9879dad51725e70960889B0D7",
+    v3PoolDeployer: "0x333aD94e8B6FD2C0980681253D6EEc14d0884128",
+    weth9: "0x8C6CB6539CD70111F38487eB4a7278842F5CB3C6",
+  },
 } as const satisfies Record<number, Record<string, Address>>;
 
 /** Chain ids this package ships addresses for. */

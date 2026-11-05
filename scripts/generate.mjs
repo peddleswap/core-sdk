@@ -105,7 +105,10 @@ const CHAINS = [
   // WrappedNative ("Wrapped USDC"): Arc's coin is USDC and the chain ships no wrapper. It
   // has WETH9's functions and events, so the WETH9 ABI below decodes it.
   { id: 5042, key: "arc", label: "Arc" },
-  { id: 6714, key: "anubis", label: "Anubis Chain", pending: true },
+  // Deployed 2026-11-05: a missing record now fails the build. No launchpad there. Its
+  // `weth9` is the address the routers were built with and cannot be deposited into: on
+  // Anubis DAI moves as the token, never as native value (see `anubis` in src/chains.ts).
+  { id: 6714, key: "anubis", label: "Anubis Chain" },
   // Registered 2026-11-05, not deployed. No contracts/deployments/1339.json may exist until
   // the deploy writes it: the API reads that file as a real deployment.
   { id: 1339, key: "elysium", label: "Elysium", pending: true },
@@ -158,6 +161,12 @@ const ABI_TARGETS = {
   // and is merely recorded, but it is the same well-known contract and the ABI is the
   // same, so there is no reason for a consumer to go and find it elsewhere.
   weth9: "WETH9.sol/WETH9.json",
+  // The token the lockers charge their fee in, on a chain where that is a token and not
+  // native value. Only Anubis's record carries a non-zero one (DAI, its gas coin); a zero
+  // is omitted like any absent contract, and means the fee is paid as `msg.value`. Not a
+  // PeddleSwap contract, so the ABI is the plain ERC-20 interface with its metadata reads
+  // -- what a caller needs to approve the locker for the fee.
+  lockFeeToken: "IERC20Metadata.sol/IERC20Metadata.json",
   // The pool itself is never in a deployment record -- pools are CREATE2-deployed per pair
   // -- but it is the contract an integrator reads most, so its ABI ships anyway.
   v3Pool: "PeddleSwapV3Pool.sol/PeddleSwapV3Pool.json",

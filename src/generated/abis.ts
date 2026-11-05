@@ -32,5 +32,6 @@ export { v3FeeAdapterAbi } from "./v3FeeAdapterAbi.js";
 export { tokenDescriptorAbi } from "./tokenDescriptorAbi.js";
 export { v3PoolDeployerAbi } from "./v3PoolDeployerAbi.js";
 export { weth9Abi } from "./weth9Abi.js";
+export { lockFeeTokenAbi } from "./lockFeeTokenAbi.js";
 export { v3PoolAbi } from "./v3PoolAbi.js";
 export { v2PairAbi } from "./v2PairAbi.js";

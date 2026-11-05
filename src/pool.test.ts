@@ -121,6 +121,41 @@ describe("computeV2PairAddress", () => {
   });
 });
 
+/**
+ * Anubis, against what its own factories answered.
+ *
+ * A third source after all: on 2026-11-05, the day of the deploy, `createPair` and
+ * `createPool` were simulated with `eth_call` on both of the chain's endpoints (nothing was
+ * sent, and no pool existed yet). Each returns the address the factory would deploy to, so
+ * these are the chain's numbers, not this file's. They matter more than usual here: Anubis
+ * is the first chain deployed after the V2 pair's init code hash was found to differ
+ * between a fresh compile and the deployed build, and a factory built from the wrong one
+ * would create pairs at addresses neither the router nor this package can find.
+ */
+describe("Anubis, where the factories were asked", () => {
+  const ANUBIS = 6714 as const;
+  const DAI = "0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14";
+  const USDT = "0xDfb6a28BC6DC51fed17c27C880F2c66cDd040A3e";
+  const ETH = "0xCA326ae4fE47d07e7D20421170DADAcD92eD694C";
+
+  it("computes the V2 pairs the factory would create", () => {
+    expect(computeV2PairAddress(ANUBIS, DAI, USDT)).toBe("0x40317e57103733D723Ac7512017E92d1f4935d1C");
+    expect(computeV2PairAddress(ANUBIS, DAI, ETH)).toBe("0x85D7F80B9D648d06E4644b7Bd5f80933Bcbb218d");
+  });
+
+  it("computes the V3 pool the factory would create, at every tier", () => {
+    const expected = {
+      100: "0xFd99c3573Ae532332e96C52dBe21C4D1ABE320D6",
+      500: "0xc61D9FA319B6AAFce73B6cf88bd2918A3EC265F4",
+      3000: "0x3A751271c91984E40A69c7307F8aE02c263A8A83",
+      10000: "0x5152D5EcB8F5508bbaCF50F1b6B5C25D46C3368C",
+    } as const;
+    for (const { fee } of FEE_TIERS) {
+      expect(computeV3PoolAddress(ANUBIS, DAI, USDT, fee), `fee ${fee}`).toBe(expected[fee]);
+    }
+  });
+});
+
 describe("sortTokens", () => {
   it("orders numerically and returns checksummed addresses", () => {
     expect(sortTokens(TOK_B, TOK_A)).toEqual([TOK_A, TOK_B]);

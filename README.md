@@ -6,7 +6,7 @@
 
 <p align="center">
   The official TypeScript SDK for <a href="https://peddleswap.xyz">PeddleSwap</a>: every address, ABI and chain definition you need to build on it.<br/>
-  Live on <b>Robinhood Chain</b>, <b>Base</b> and <b>Arc</b>.
+  Live on <b>Robinhood Chain</b>, <b>Base</b>, <b>Arc</b> and <b>Anubis Chain</b>.
 </p>
 
 <p align="center">
@@ -56,7 +56,7 @@ npm install @peddleswap/sdk viem
     </td>
     <td width="50%" valign="top">
       <h3>Limit orders and fees</h3>
-      Limit orders on Base and Arc, and swap fee routing. New token launches run on the Peddles launch contracts
+      Limit orders on every chain, and swap fee routing. New token launches run on the Peddles launch contracts
       (<a href="https://www.npmjs.com/package/@peddles/sdk"><code>@peddles/sdk</code></a>); <code>tokenFactory</code> is PeddleSwap's earlier, retired launchpad.<br/>
       <code>limitOrders</code> · <code>feeRouter</code>
     </td>
@@ -70,6 +70,7 @@ npm install @peddleswap/sdk viem
 | Robinhood Chain | `4663` | `61044184` | [robin.etherscan.io](https://robin.etherscan.io) |
 | Base | `8453` | `51852486` | [basescan.org](https://basescan.org) |
 | Arc | `5042` | `23924361` | [arc.etherscan.io](https://arc.etherscan.io) |
+| Anubis Chain | `6714` | `18380948` | [anubisscan.io](https://anubisscan.io) |
 | Sepolia (testnet) | `11155111` | `11680694` | [sepolia.etherscan.io](https://sepolia.etherscan.io) |
 
 Everything is generated from the contracts repo's own build output — addresses from the
@@ -83,8 +84,8 @@ npm install @peddleswap/sdk viem
 
 `viem` is a peer dependency; bring your own so you don't end up with two copies.
 
-Four chains ship addresses: Robinhood Chain (`4663`), Base (`8453`), Arc (`5042`) and Sepolia
-(`11155111`). `tokenFactory` (Robinhood Chain and Sepolia only) is PeddleSwap's earlier launchpad and is
+Five chains ship addresses: Robinhood Chain (`4663`), Base (`8453`), Arc (`5042`), Anubis
+Chain (`6714`) and Sepolia (`11155111`). `tokenFactory` (Robinhood Chain and Sepolia only) is PeddleSwap's earlier launchpad and is
 retired: token launches now run on the Peddles launch contracts (`@peddles/sdk`).
 
 On Arc the gas coin is USDC (18 decimals natively) and the same balance is the ERC-20 at
@@ -92,10 +93,26 @@ On Arc the gas coin is USDC (18 decimals natively) and the same balance is the E
 the two precisions. `addresses[5042].weth9` is PeddleSwap's own wrapped USDC, because Arc
 ships none.
 
-Anubis Chain (`6714`) is **registered but not yet deployed**: its viem
-definition ships in `chains` (and as `anubis`) so you can build a client for it, but
-`addresses` has no entry and `isSupportedChain(6714)` returns `false` until its contracts
-are live and a new version is published.
+On Anubis Chain the gas coin is DAI, and the same balance is the ERC-20 at
+`0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14` (18 decimals). Three things follow, each read
+from the chain on 2026-11-05:
+
+- **Trade DAI as the token, and send no native value.** A call carrying value from an
+  account that holds DAI fails with "insufficient funds for transfer", so the routers'
+  `...ETH` functions and `weth9.deposit()` cannot be used there. `addresses[6714].weth9` is
+  only the address the routers were built with; nothing is paired against it.
+- **The lock fee is paid in DAI as a token.** `addresses[6714].lockFeeToken` is that token
+  (no other chain has the key, because everywhere else the fee is native value): approve
+  the locker for `lockFee()` of it, using `lockFeeTokenAbi`.
+- **Page logs in block numbers, 5,000 at a time.** Both endpoints refuse a wider
+  `eth_getLogs`, and refuse `toBlock: "latest"`.
+
+Its Multicall3 is not at the usual address; `chains[6714]` declares the right one.
+
+Elysium (`1339`) is **registered but not yet deployed**: its viem definition ships in
+`chains` (and as `elysium`) so you can build a client for it, but `addresses` has no entry
+and `isSupportedChain(1339)` returns `false` until its contracts are live and a new version
+is published.
 
 ## Integrating with Claude
 
@@ -187,7 +204,7 @@ import { FEE_TIERS, tickSpacings } from "@peddleswap/sdk";
 
 The deployments are not identical, and the address map is typed per chain to match.
 Limit orders are on every chain; the retired launchpad (`tokenFactory`) is on Robinhood Chain
-and Sepolia; the launchpad fee splitter is on Sepolia only:
+and Sepolia; the launchpad fee splitter is on Sepolia only; `lockFeeToken` is on Anubis only:
 
 ```ts
 addresses[4663].limitOrders;  // fine
@@ -205,7 +222,7 @@ exactly what `useChainId()` and every wallet event give you. Narrow it rather th
 ```ts
 import { addresses, isSupportedChain } from "@peddleswap/sdk";
 
-if (!isSupportedChain(chainId)) return null;   // chainId is now 4663 | 8453 | 5042 | 11155111
+if (!isSupportedChain(chainId)) return null;   // chainId is now 4663 | 8453 | 5042 | 6714 | 11155111
 const router = addresses[chainId].swapRouter02;
 ```
 
@@ -238,20 +255,20 @@ is in measured order, not alphabetical.
 ## What's exported
 
 - `addresses`, `SupportedChainId`, `AddressesFor` — per-chain, typed
-- `chains`, `robinhood`, `sepolia`, `base`, `anubis`, `deploymentBlock` — viem chain
-  definitions (`chains` also carries the registered-but-undeployed Anubis)
+- `chains`, `robinhood`, `sepolia`, `base`, `arc`, `anubis`, `elysium`, `deploymentBlock` —
+  viem chain definitions (`chains` also carries the registered-but-undeployed Elysium)
 - `supportedChainIds`, `isSupportedChain` — narrowing a plain `number`
 - `computeV3PoolAddress`, `computeV2PairAddress`, `sortTokens` — CREATE2 derivation
 - `FEE_TIERS`, `tickSpacings`, `FeeAmount`
 - `initCodeHashes`
-- 25 ABIs, each `as const` so viem infers argument and return types — one for **every**
+- 26 ABIs, each `as const` so viem infers argument and return types — one for **every**
   address the package ships, which is asserted by a test rather than left to judgement:
   `v2FactoryAbi`, `v2RouterAbi`, `v2PairAbi`, `v3FactoryAbi`, `v3PoolAbi`,
   `v3PoolDeployerAbi`, `swapRouterAbi`, `swapRouter02Abi`, `positionManagerAbi`,
   `quoterAbi`, `quoterV2Abi`, `mixedRouteQuoterAbi`, `tickLensAbi`, `tokenValidatorAbi`,
   `interfaceMulticallAbi`, `dynamicFeeModuleAbi`, `lockerERC20Abi`, `lockerERC721Abi`,
   `feeRouterAbi`, `tokenFactoryAbi`, `tokenDescriptorAbi`, `v3FeeAdapterAbi`,
-  `limitOrdersAbi`, `launchpadFeeAbi`, `weth9Abi`
+  `limitOrdersAbi`, `launchpadFeeAbi`, `weth9Abi`, `lockFeeTokenAbi`
 
 Reads batch through Multicall3 on every chain — the chain objects declare it, so viem
 folds a page of pool reads into one round trip without any setup.
@@ -293,7 +310,7 @@ In the monorepo, `npm run gen` reads `../../contracts/out` and
 `../../contracts/deployments`, so `forge build` must have been run in `contracts/` first.
 
 In the mirror there is no `contracts/` and there cannot be. `npm run gen` detects that,
-says so, and leaves the committed files alone; `npm test` reports **28 passed, 2 skipped**,
+says so, and leaves the committed files alone; `npm test` reports **42 passed, 2 skipped**,
 the two skips being the init-code-hash comparisons that have no Solidity to read. They are
 skipped rather than passed, because a green result for a check that did not happen would
 be a lie.
@@ -302,9 +319,10 @@ Release and mirroring instructions are in [PUBLISHING.md](https://github.com/ped
 
 ### Adding a chain after its deploy
 
-Anubis (`6714`) is listed in `CHAINS` in `scripts/generate.mjs` with `pending: true`
-(Base went through these steps on 2026-09-27): a missing `contracts/deployments/<id>.json` is skipped with a notice
-rather than failing the build. Once the deploy has written that record:
+Elysium (`1339`) is listed in `CHAINS` in `scripts/generate.mjs` with `pending: true`
+(Base went through these steps on 2026-09-27, Arc on 2026-10-02 and Anubis on 2026-11-05): a
+missing `contracts/deployments/<id>.json` is skipped with a notice rather than failing the
+build. Once the deploy has written that record:
 
 1. `npm run gen` — the chain appears in `src/generated/addresses.ts` on its own, and
    `supportedChainIds` / `isSupportedChain` follow because they derive from it.
@@ -313,7 +331,7 @@ rather than failing the build. Once the deploy has written that record:
    CREATE from `contracts/broadcast/Deploy.s.sol/<id>/`, not blindly the record's
    `deployBlock` — see the Sepolia note there for why the two can differ.
 3. Update the chain lists asserted in `src/addresses.test.ts` ("ships every deployed chain", the
-   `supportedChainIds` expectation, and the "registers Anubis" test), then `npm test`.
+   `supportedChainIds` expectation, and the "registers Elysium" test), then `npm test`.
 4. `npm run verify:live -- <id>` against the live chain, and `npm run gen:check`.
 5. Remove `pending: true` for that chain in `scripts/generate.mjs`, so a record that later
    goes missing fails the build instead of silently dropping the chain.

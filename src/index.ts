@@ -1,12 +1,13 @@
 /**
  * @peddleswap/sdk -- addresses, ABIs and chain definitions for PeddleSwap.
  *
- * Three deployments ship here: Robinhood Chain mainnet (4663), Base (8453) and Sepolia
- * (11155111). Base and Arc have no launchpad (`tokenFactory`): launches run on the Peddles launch
- * contracts (`@peddles/sdk`).
- * Anubis Chain (6714) is registered -- its viem definition ships in `chains` -- but has no
- * addresses until its deploy lands; `isSupportedChain` is the gate for that. Elysium (1339)
- * is registered the same way.
+ * Five deployments ship here: Robinhood Chain mainnet (4663), Base (8453), Arc (5042),
+ * Anubis Chain (6714) and Sepolia (11155111). Base, Arc and Anubis have no launchpad
+ * (`tokenFactory`): launches run on the Peddles launch contracts (`@peddles/sdk`).
+ * On Anubis the gas coin is DAI and moves only as a token: read the note on `anubis` in
+ * `chains.ts` before sending anything there.
+ * Elysium (1339) is registered -- its viem definition ships in `chains` -- but has no
+ * addresses until its deploy lands; `isSupportedChain` is the gate for that.
  *
  * Everything under `./generated` is emitted by `scripts/generate.mjs` from the contracts
  * repo's own build output -- addresses from the deploy broadcast's record, ABIs from solc,

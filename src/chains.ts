@@ -194,18 +194,37 @@ export const arc = defineChain({
 });
 
 /**
- * Anubis Chain (6714) -- REGISTERED, NOT YET DEPLOYED. viem has no definition for it.
+ * Anubis Chain (6714) -- DEPLOYED 2026-11-05, without the launchpad (`tokenFactory`). viem
+ * has no definition for it.
  *
- * Checked live against https://rpc.anubispace.org on 2026-09-24:
+ * Everything below was read that day on both endpoints, with the same answers.
  *
- *   - `eth_chainId` returns 6714. It is the only public endpoint the chain publishes.
- *   - The native coin is DAI, and it is ALSO an ERC-20 at
- *     0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14 (`symbol()` "DAI", `decimals()` 18):
- *     `eth_getBalance` and `balanceOf` return the same number for an account. There is
- *     no separate wrapped native to route through.
+ * THE COIN IS DAI, AND IT MOVES ONLY AS A TOKEN
+ *
+ * Gas is paid in DAI. The same balance is the ERC-20 at
+ * 0x83fd06F0846d9D90B3016bF670Efe2E0B11cDe14 (`symbol()` "DAI", `decimals()` 18):
+ * `eth_getBalance` and `balanceOf` returned the same number for an account at one block.
+ * Trade and quote that ERC-20 like any other token. PeddleSwap's app does exactly that:
+ * every route on Anubis is token-to-token.
+ *
+ * Do NOT send native value on Anubis. A contract there sees no native balance (Multicall3's
+ * `getEthBalance` answered 0 for an account holding 1.27 DAI), and a call carrying value
+ * from that account failed with "insufficient funds for transfer". So the routers'
+ * `...ETH` functions and `weth9.deposit()` have nothing to work with:
+ * `addresses[6714].weth9` is the address the routers were constructed with ("Wrapped
+ * Ether", not PeddleSwap's), its `totalSupply()` was 0, and it is not a route to anything.
+ *
+ * The lockers charge their fee in DAI as a token, not as value: `addresses[6714]` carries
+ * `lockFeeToken`, which no other chain has. Approve the locker for `lockFee()` of it.
+ *
+ * OTHER THINGS THAT DIFFER
+ *
  *   - Multicall3 is NOT at the canonical 0xcA11bde0... address -- `eth_getCode` there is
- *     empty. It lives at 0x2BaB3619..., which has code and answers `getBlockNumber()`.
- *     Declaring the canonical address would make every batched read revert.
+ *     empty. It lives at 0x2BaB3619..., which has code and answers `getChainId()` with
+ *     6714. Declaring the canonical address would make every batched read revert.
+ *   - `eth_getLogs` serves at most 5,000 blocks a call on both endpoints ("exceed maximum
+ *     block range: 5000"), and refused `toBlock: "latest"`; page with block numbers.
+ *   - Blocks are one second apart.
  *
  * `blockCreated` is omitted for the same reason as on `robinhood`: a guess is worse than
  * nothing.
@@ -214,7 +233,7 @@ export const anubis = defineChain({
   id: 6714,
   name: "Anubis Chain",
   nativeCurrency: { name: "Dai", symbol: "DAI", decimals: 18 },
-  rpcUrls: { default: { http: ["https://rpc.anubispace.org"] } },
+  rpcUrls: { default: { http: ["https://rpc.anubispace.org", "https://rpc1.anubispace.org"] } },
   blockExplorers: { default: { name: "Anubisscan", url: "https://anubisscan.io" } },
   contracts: {
     multicall3: { address: "0x2BaB36196519Ce9Cc31Bc4899FCBB8124A413b02" },
@@ -251,8 +270,9 @@ export const elysium = defineChain({
 /**
  * Every chain this package knows, keyed by id -- deployed or registered.
  *
- * This is a SUPERSET of the chains in `addresses`: Anubis (6714) and Elysium (1339) are
- * here before their contracts are. Having a viem definition says nothing about whether
+ * This is a SUPERSET of the chains in `addresses`: Elysium (1339) is here before its
+ * contracts are, as Anubis (6714) was until 2026-11-05. Having a viem definition says
+ * nothing about whether
  * PeddleSwap is deployed there; `isSupportedChain` is the question to ask for that.
  */
 export const chains = {
@@ -298,8 +318,12 @@ export const deploymentBlock = {
   // The first CREATE in contracts/broadcast/Deploy.s.sol/5042/run-latest.json (the record's
   // deployBlock is 23924352). The wrapped native was deployed separately, at 23924175.
   5042: 23924361n,
-  // `satisfies` is the reminder: when a regenerate adds a chain to `addresses` (Anubis,
-  // once deployments/6714.json exists), this stops compiling until its block is added.
+  // The first CREATE in contracts/broadcast/Deploy.s.sol/6714/run-latest.json, the V2
+  // factory (the record's deployBlock is 18380937). Both endpoints showed no code at the
+  // factory's address one block earlier and its code at this one.
+  6714: 18380948n,
+  // `satisfies` is the reminder: when a regenerate adds a chain to `addresses` (Elysium,
+  // once deployments/1339.json exists), this stops compiling until its block is added.
   // Take it from the broadcast receipts, not blindly from the record's `deployBlock`.
 } as const satisfies Record<SupportedChainId, bigint>;
 

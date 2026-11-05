@@ -69,7 +69,7 @@ git clone https://github.com/peddleswap/core-sdk /tmp/sdk-check
 cd /tmp/sdk-check && npm install && npx tsc --noEmit && npx vitest run
 ```
 
-Expect **28 passed, 2 skipped**. The two skips are the init-code-hash comparisons, which
+Expect **42 passed, 2 skipped**. The two skips are the init-code-hash comparisons, which
 read the Solidity sources and correctly cannot run without `contracts/`. They are skipped
 rather than passed, because a green result for a check that did not happen is a lie.
 
