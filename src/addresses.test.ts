@@ -152,6 +152,19 @@ describe("addresses", () => {
     );
   });
 
+  it("registers Elysium without publishing addresses for it", () => {
+    // Registered 2026-11-05, not deployed: same gate as Anubis. Its coin's symbol is not
+    // asserted here on purpose, so the definition stays the one place that names it.
+    expect(chains[1339].id).toBe(1339);
+    expect(isSupportedChain(1339)).toBe(false);
+    expect(Object.keys(addresses).map(Number)).not.toContain(1339);
+    expect(chains[1339].rpcUrls.default.http[0]).toBe("https://rpc.elysiumchain.tech");
+    expect(chains[1339].nativeCurrency.decimals).toBe(18);
+    // Checked live: the canonical Multicall3 address has no code on 1339 and the chain has
+    // no other Multicall3, so declaring one would make every batched read revert.
+    expect(chains[1339].contracts?.multicall3).toBeUndefined();
+  });
+
   it("keeps a contract off chains that do not have it", () => {
     // Sepolia carries `launchpadFee`; the mainnets do not. The per-chain object literals
     // make `addresses[4663].launchpadFee` a compile error rather than an undefined that

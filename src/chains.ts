@@ -41,7 +41,6 @@ export const robinhood = defineChain({
     default: {
       http: [
         "https://rpc.mainnet.chain.robinhood.com",
-        "https://rpc.ordofi.network",
         "https://rpc-robinhood.blockmachine.io",
         "https://robinhood.api.pocket.network",
         "https://robinhood.rpc.blxrbdn.com",
@@ -224,10 +223,36 @@ export const anubis = defineChain({
 });
 
 /**
+ * Elysium mainnet (1339) -- REGISTERED, NOT YET DEPLOYED. viem ships only its testnet.
+ *
+ * Checked live on 2026-11-05 against both endpoints below:
+ *
+ *   - `eth_chainId` returns 0x53b = 1339, three times out of three on each. They are the two
+ *     of the four endpoints in chainlist.org and chainid.network that answered: the other
+ *     two returned 503 and 429 "public rate limit exceeded". thirdweb caps `eth_getLogs` at
+ *     1,000 blocks and rate-limits a burst, so it is second.
+ *   - The native coin is PYR, 18 decimals, an ordinary native coin: the chain's explorer
+ *     (elysiumscan.com) names it so and prices fees in it, and both registries agree.
+ *   - There is NO Multicall3. `eth_getCode` at the canonical 0xcA11bde0... address is empty,
+ *     and the only multicall the explorer lists is a Multicall2 without `aggregate3`. So
+ *     none is declared: viem will not batch reads here until one exists and is added.
+ */
+export const elysium = defineChain({
+  id: 1339,
+  name: "Elysium",
+  nativeCurrency: { name: "PYR", symbol: "PYR", decimals: 18 },
+  rpcUrls: {
+    default: { http: ["https://rpc.elysiumchain.tech", "https://1339.rpc.thirdweb.com"] },
+  },
+  blockExplorers: { default: { name: "Elysium Explorer", url: "https://elysiumscan.com" } },
+  testnet: false,
+});
+
+/**
  * Every chain this package knows, keyed by id -- deployed or registered.
  *
- * This is a SUPERSET of the chains in `addresses`: Anubis (6714) is here before its
- * contracts are. Having a viem definition says nothing about whether
+ * This is a SUPERSET of the chains in `addresses`: Anubis (6714) and Elysium (1339) are
+ * here before their contracts are. Having a viem definition says nothing about whether
  * PeddleSwap is deployed there; `isSupportedChain` is the question to ask for that.
  */
 export const chains = {
@@ -236,6 +261,7 @@ export const chains = {
   8453: base,
   5042: arc,
   6714: anubis,
+  1339: elysium,
 } as const;
 
 /**

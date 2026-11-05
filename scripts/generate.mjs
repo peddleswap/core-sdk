@@ -106,6 +106,9 @@ const CHAINS = [
   // has WETH9's functions and events, so the WETH9 ABI below decodes it.
   { id: 5042, key: "arc", label: "Arc" },
   { id: 6714, key: "anubis", label: "Anubis Chain", pending: true },
+  // Registered 2026-11-05, not deployed. No contracts/deployments/1339.json may exist until
+  // the deploy writes it: the API reads that file as a real deployment.
+  { id: 1339, key: "elysium", label: "Elysium", pending: true },
 ];
 
 /**

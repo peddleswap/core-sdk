@@ -5,7 +5,8 @@
  * (11155111). Base and Arc have no launchpad (`tokenFactory`): launches run on the Peddles launch
  * contracts (`@peddles/sdk`).
  * Anubis Chain (6714) is registered -- its viem definition ships in `chains` -- but has no
- * addresses until its deploy lands; `isSupportedChain` is the gate for that.
+ * addresses until its deploy lands; `isSupportedChain` is the gate for that. Elysium (1339)
+ * is registered the same way.
  *
  * Everything under `./generated` is emitted by `scripts/generate.mjs` from the contracts
  * repo's own build output -- addresses from the deploy broadcast's record, ABIs from solc,
@@ -23,6 +24,7 @@ export {
   base,
   chains,
   deploymentBlock,
+  elysium,
   isSupportedChain,
   robinhood,
   sepolia,
