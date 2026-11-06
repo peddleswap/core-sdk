@@ -10,6 +10,16 @@
  *     npm run build && node scripts/verify-live.mjs        # both chains
  *     npm run build && node scripts/verify-live.mjs 4663   # one chain
  *
+ * Each chain is read through the first endpoint in its shipped list. `VERIFY_RPC_URL`
+ * names another one, for a single chain: to check the same addresses through a second
+ * endpoint, or because the first cannot be reached from this machine (Gully Chain
+ * Testnet's canonical endpoint failed its TLS handshake from the network this was written
+ * on, and answered from the production host). The chain id the endpoint reports is still
+ * checked against the one asked for, so a wrong URL fails rather than verifying the wrong
+ * chain.
+ *
+ *     VERIFY_RPC_URL=https://rpc2.gullychain.xyz node scripts/verify-live.mjs 485590
+ *
  * WHAT IT ACTUALLY PROVES
  *
  * The generator guarantees the ABIs match the compiled artifacts. It cannot guarantee the
@@ -94,6 +104,13 @@ const CODE_ONLY = ["tickLens", "interfaceMulticall", "tokenDescriptor", "v3FeeAd
 const requested = process.argv[2];
 const chainIds = requested ? [Number(requested)] : Object.keys(addresses).map(Number);
 
+/** One endpoint cannot stand in for several chains, so the override needs a chain named. */
+const rpcOverride = process.env.VERIFY_RPC_URL || undefined;
+if (rpcOverride && !requested) {
+  console.error("VERIFY_RPC_URL is for one chain: name it, e.g. `node scripts/verify-live.mjs 485590`.");
+  process.exit(1);
+}
+
 let failures = 0;
 
 for (const id of chainIds) {
@@ -103,10 +120,10 @@ for (const id of chainIds) {
     process.exitCode = 1;
     continue;
   }
-  const client = createPublicClient({ chain: chains[id], transport: http() });
+  const client = createPublicClient({ chain: chains[id], transport: http(rpcOverride) });
 
   const live = await client.getChainId();
-  console.log(`\n=== chain ${id} (${chains[id].name}) ===`);
+  console.log(`\n=== chain ${id} (${chains[id].name}) via ${rpcOverride ?? chains[id].rpcUrls.default.http[0]} ===`);
   if (live !== id) {
     console.log(`FAIL  endpoint reports chain ${live}, not ${id}`);
     failures++;

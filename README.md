@@ -72,6 +72,7 @@ npm install @peddleswap/sdk viem
 | Arc | `5042` | `23924361` | [arc.etherscan.io](https://arc.etherscan.io) |
 | Anubis Chain | `6714` | `18380948` | [anubisscan.io](https://anubisscan.io) |
 | Sepolia (testnet) | `11155111` | `11680694` | [sepolia.etherscan.io](https://sepolia.etherscan.io) |
+| Gully Chain Testnet (testnet) | `485590` | `4463` | [testnet-explorer.gullychain.xyz](https://testnet-explorer.gullychain.xyz) |
 
 Everything is generated from the contracts repo's own build output — addresses from the
 deploy broadcast's record, ABIs from solc, CREATE2 init code hashes from the deployed
@@ -84,8 +85,8 @@ npm install @peddleswap/sdk viem
 
 `viem` is a peer dependency; bring your own so you don't end up with two copies.
 
-Five chains ship addresses: Robinhood Chain (`4663`), Base (`8453`), Arc (`5042`), Anubis
-Chain (`6714`) and Sepolia (`11155111`). `tokenFactory` (Robinhood Chain and Sepolia only) is PeddleSwap's earlier launchpad and is
+Six chains ship addresses: Robinhood Chain (`4663`), Base (`8453`), Arc (`5042`), Anubis
+Chain (`6714`) and two testnets, Sepolia (`11155111`) and Gully Chain Testnet (`485590`). `tokenFactory` (Robinhood Chain and Sepolia only) is PeddleSwap's earlier launchpad and is
 retired: token launches now run on the Peddles launch contracts (`@peddles/sdk`).
 
 On Arc the gas coin is USDC (18 decimals natively) and the same balance is the ERC-20 at
@@ -108,6 +109,11 @@ from the chain on 2026-11-05:
   `eth_getLogs`, and refuse `toBlock: "latest"`.
 
 Its Multicall3 is not at the usual address; `chains[6714]` declares the right one.
+
+Gully Chain Testnet is a testnet: everything on it is test money, and its docs say it may
+be reset. Gas is ETH and `addresses[485590].weth9` is the chain's own WETH9, so it is used
+like Base. If you index it or measure time on it, see
+[Indexing Gully Chain Testnet](#indexing-gully-chain-testnet) first.
 
 Elysium (`1339`) is **registered but not yet deployed**: its viem definition ships in
 `chains` (and as `elysium`) so you can build a client for it, but `addresses` has no entry
@@ -222,7 +228,7 @@ exactly what `useChainId()` and every wallet event give you. Narrow it rather th
 ```ts
 import { addresses, isSupportedChain } from "@peddleswap/sdk";
 
-if (!isSupportedChain(chainId)) return null;   // chainId is now 4663 | 8453 | 5042 | 6714 | 11155111
+if (!isSupportedChain(chainId)) return null;   // chainId is now 4663 | 8453 | 5042 | 6714 | 485590 | 11155111
 const router = addresses[chainId].swapRouter02;
 ```
 
@@ -252,10 +258,33 @@ backfill.
 5000-block log range when each was measured three times, so it is ordered last. The list
 is in measured order, not alphabetical.
 
+## Indexing Gully Chain Testnet
+
+Three things, each read from the chain on 2026-11-06.
+
+**A block is made only when there is a transaction.** Over the chain's first 4,489 blocks
+the median gap between blocks was 29 seconds, about one gap in four was ten minutes or
+more, and the longest was 8 hours. A head that has not moved is normal there. Do not use
+it as a sign the endpoint is down, and do not count blocks to measure time: use the
+blocks' timestamps.
+
+**`block.number` inside a contract is Ethereum Sepolia's block number, not the chain's
+own.** Multicall3's `getBlockNumber()` answered 12,073,544 when `eth_blockNumber` was
+4,487. Range log queries against `eth_blockNumber`; `deploymentBlock[485590]` is in that
+numbering.
+
+**A log query that ends past the head is refused, not answered empty.** Read the head
+first and pass it as `toBlock`. The whole chain fitted in one query when this was
+written, so no range limit is known from measurement.
+
+`chains[485590].rpcUrls` lists the canonical endpoint first. Some networks cannot reach
+it (the chain's docs say some filter hostnames that begin `testnet-`), so build the
+client with viem's `fallback` over the whole list rather than `http()` alone.
+
 ## What's exported
 
 - `addresses`, `SupportedChainId`, `AddressesFor` — per-chain, typed
-- `chains`, `robinhood`, `sepolia`, `base`, `arc`, `anubis`, `elysium`, `deploymentBlock` —
+- `chains`, `robinhood`, `sepolia`, `base`, `arc`, `anubis`, `gully`, `elysium`, `deploymentBlock` —
   viem chain definitions (`chains` also carries the registered-but-undeployed Elysium)
 - `supportedChainIds`, `isSupportedChain` — narrowing a plain `number`
 - `computeV3PoolAddress`, `computeV2PairAddress`, `sortTokens` — CREATE2 derivation
@@ -310,7 +339,7 @@ In the monorepo, `npm run gen` reads `../../contracts/out` and
 `../../contracts/deployments`, so `forge build` must have been run in `contracts/` first.
 
 In the mirror there is no `contracts/` and there cannot be. `npm run gen` detects that,
-says so, and leaves the committed files alone; `npm test` reports **42 passed, 2 skipped**,
+says so, and leaves the committed files alone; `npm test` reports **47 passed, 2 skipped**,
 the two skips being the init-code-hash comparisons that have no Solidity to read. They are
 skipped rather than passed, because a green result for a check that did not happen would
 be a lie.
@@ -320,7 +349,8 @@ Release and mirroring instructions are in [PUBLISHING.md](https://github.com/ped
 ### Adding a chain after its deploy
 
 Elysium (`1339`) is listed in `CHAINS` in `scripts/generate.mjs` with `pending: true`
-(Base went through these steps on 2026-09-27, Arc on 2026-10-02 and Anubis on 2026-11-05): a
+(Base went through these steps on 2026-09-27, Arc on 2026-10-02, Anubis on 2026-11-05 and
+Gully Chain Testnet on 2026-11-06): a
 missing `contracts/deployments/<id>.json` is skipped with a notice rather than failing the
 build. Once the deploy has written that record:
 
@@ -332,7 +362,9 @@ build. Once the deploy has written that record:
    `deployBlock` — see the Sepolia note there for why the two can differ.
 3. Update the chain lists asserted in `src/addresses.test.ts` ("ships every deployed chain", the
    `supportedChainIds` expectation, and the "registers Elysium" test), then `npm test`.
-4. `npm run verify:live -- <id>` against the live chain, and `npm run gen:check`.
+4. `npm run verify:live -- <id>` against the live chain, and `npm run gen:check`. It reads
+   through the first endpoint in `chains[<id>].rpcUrls`; set `VERIFY_RPC_URL` to check
+   through another one, or when the first cannot be reached from where you are.
 5. Remove `pending: true` for that chain in `scripts/generate.mjs`, so a record that later
    goes missing fails the build instead of silently dropping the chain.
 6. Update the chain table at the top of this README and the package description.

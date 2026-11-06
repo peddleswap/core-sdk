@@ -1,11 +1,15 @@
 /**
  * @peddleswap/sdk -- addresses, ABIs and chain definitions for PeddleSwap.
  *
- * Five deployments ship here: Robinhood Chain mainnet (4663), Base (8453), Arc (5042),
- * Anubis Chain (6714) and Sepolia (11155111). Base, Arc and Anubis have no launchpad
- * (`tokenFactory`): launches run on the Peddles launch contracts (`@peddles/sdk`).
+ * Six deployments ship here: Robinhood Chain mainnet (4663), Base (8453), Arc (5042),
+ * Anubis Chain (6714) and two testnets, Sepolia (11155111) and Gully Chain Testnet
+ * (485590). Base, Arc, Anubis and Gully have no launchpad (`tokenFactory`): launches run
+ * on the Peddles launch contracts (`@peddles/sdk`).
  * On Anubis the gas coin is DAI and moves only as a token: read the note on `anubis` in
  * `chains.ts` before sending anything there.
+ * Gully Chain Testnet makes a block only when there is a transaction, and `block.number`
+ * inside a contract there is not its own block number: read the note on `gully` before
+ * indexing it.
  * Elysium (1339) is registered -- its viem definition ships in `chains` -- but has no
  * addresses until its deploy lands; `isSupportedChain` is the gate for that.
  *
@@ -26,6 +30,7 @@ export {
   chains,
   deploymentBlock,
   elysium,
+  gully,
   isSupportedChain,
   robinhood,
   sepolia,

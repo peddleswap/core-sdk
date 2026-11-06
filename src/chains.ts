@@ -242,6 +242,69 @@ export const anubis = defineChain({
 });
 
 /**
+ * Gully Chain Testnet (485590) -- A TESTNET, DEPLOYED 2026-11-06, without the launchpad
+ * (`tokenFactory`). An Arbitrum Orbit chain on Arbitrum Sepolia; viem has no definition for
+ * it. Everything on it is test money, and the chain's docs say it may be reset.
+ *
+ * The name, coin and explorer are the chain's own registry entry
+ * (docs.gullychain.xyz/chain.json). Read from the chain on 2026-11-06 on the second and
+ * third endpoints below, with the same answers on both: `eth_chainId` 485590; the coin is
+ * ETH, an ordinary native coin; `addresses[485590].weth9` is the chain's own WETH9 and is
+ * at par (its `totalSupply()` equalled the ETH it held), so the routers' `...ETH`
+ * functions, `deposit()` and `unwrapWETH9` work as on Base; Multicall3 is at the canonical
+ * address (code present, `getChainId()` answers 485590). The lock fee is paid in ETH as
+ * `msg.value`.
+ *
+ * THREE THINGS THAT DIFFER, IF YOU READ LOGS OR MEASURE TIME HERE
+ *
+ *   - A block is made only when there is a transaction. Over the chain's first 4,489
+ *     blocks the median gap was 29 s, about one in four was ten minutes or more and the
+ *     longest was 8 hours. A head that has not moved is normal: do not treat it as an
+ *     outage, and do not use a count of blocks as a length of time.
+ *   - `block.number` inside a contract is Ethereum Sepolia's block number, not this
+ *     chain's: Multicall3's `getBlockNumber()` answered 12073544 when `eth_blockNumber`
+ *     was 4487. Range log queries against `eth_blockNumber`; `deploymentBlock` is in that
+ *     numbering. ArbSys (0x64) `arbBlockNumber()` gives this chain's number to a contract.
+ *   - A log query whose `toBlock` is past the head is refused, not answered empty. Read
+ *     the head first and stop at it. No range limit was reached on a chain this short;
+ *     both endpoints served every log on it (3,960) in one call.
+ *
+ * THE ENDPOINTS
+ *
+ * The chain's three public ones (docs.gullychain.xyz, "Network reference"), with the
+ * keyless gateway moved from second to last: it allows 25 requests a second, against 100
+ * and 50 for the other two per the docs. The first is the canonical one. It could not be
+ * reached from the network this was written on, and the chain's docs say some networks
+ * filter hostnames beginning `testnet-`, so a client built with `http()` alone, which uses
+ * only the first, may fail where the second answers. Use viem's `fallback` over all three.
+ * `rpc.gullychain.xyz` is absent on purpose: the docs reserve it for the mainnet. There
+ * is no WebSocket endpoint.
+ *
+ * `blockCreated` is omitted for the same reason as on `robinhood`.
+ */
+export const gully = defineChain({
+  id: 485590,
+  name: "Gully Chain Testnet",
+  nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+  rpcUrls: {
+    default: {
+      http: [
+        "https://testnet-rpc.gullychain.xyz",
+        "https://rpc2.gullychain.xyz",
+        "https://rpc.gullyrpc.xyz/gullychain/evm/485590",
+      ],
+    },
+  },
+  blockExplorers: {
+    default: { name: "Gully Chain Testnet Explorer", url: "https://testnet-explorer.gullychain.xyz" },
+  },
+  contracts: {
+    multicall3: { address: "0xcA11bde05977b3631167028862bE2a173976CA11" },
+  },
+  testnet: true,
+});
+
+/**
  * Elysium mainnet (1339) -- REGISTERED, NOT YET DEPLOYED. viem ships only its testnet.
  *
  * Checked live on 2026-11-05 against both endpoints below:
@@ -274,6 +337,9 @@ export const elysium = defineChain({
  * contracts are, as Anubis (6714) was until 2026-11-05. Having a viem definition says
  * nothing about whether
  * PeddleSwap is deployed there; `isSupportedChain` is the question to ask for that.
+ *
+ * Two of them are testnets, Sepolia (11155111) and Gully Chain Testnet (485590), and say
+ * so in their own `testnet` field.
  */
 export const chains = {
   4663: robinhood,
@@ -281,6 +347,7 @@ export const chains = {
   8453: base,
   5042: arc,
   6714: anubis,
+  485590: gully,
   1339: elysium,
 } as const;
 
@@ -322,6 +389,12 @@ export const deploymentBlock = {
   // factory (the record's deployBlock is 18380937). Both endpoints showed no code at the
   // factory's address one block earlier and its code at this one.
   6714: 18380948n,
+  // The first CREATE in contracts/broadcast/Deploy.s.sol/485590/run-latest.json, the V2
+  // factory (the record's deployBlock is 4462, the block before, in which the treasury
+  // Safe was made). Two endpoints showed no code at the factory's address at 4462 and its
+  // code at this one. This is the chain's own block number, the one `eth_getLogs` takes,
+  // not the `block.number` a contract sees there.
+  485590: 4463n,
   // `satisfies` is the reminder: when a regenerate adds a chain to `addresses` (Elysium,
   // once deployments/1339.json exists), this stops compiling until its block is added.
   // Take it from the broadcast receipts, not blindly from the record's `deployBlock`.

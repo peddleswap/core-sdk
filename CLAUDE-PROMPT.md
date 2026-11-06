@@ -29,8 +29,9 @@ SETUP
   RPC lists and Multicall3: `createPublicClient({ chain: chains[id], transport: http() })`.
 
 CHAINS - support all of them, never hard-code one
-- Deployed: Robinhood Chain 4663, Base 8453, Arc 5042, Anubis Chain 6714, Sepolia 11155111
-  (testnet). Iterate `supportedChainIds` instead of listing ids, so a chain added in a later
+- Deployed: Robinhood Chain 4663, Base 8453, Arc 5042, Anubis Chain 6714, and two testnets,
+  Sepolia 11155111 and Gully Chain Testnet 485590 (`chains[id].testnet` is true on those:
+  label them as testnets and keep them apart from the mainnets). Iterate `supportedChainIds` instead of listing ids, so a chain added in a later
   SDK version works without code changes. `chains` also includes Elysium 1339, which is
   registered but NOT deployed; only `isSupportedChain(id)` decides whether PeddleSwap
   contracts exist there.
@@ -44,7 +45,7 @@ CHAINS - support all of them, never hard-code one
   Everything else (v2Factory, v2Router, v3Factory, v3PoolDeployer, positionManager,
   swapRouter02, swapRouter, quoterV2, quoter, mixedRouteQuoter, tickLens, lockerERC20,
   lockerERC721, feeRouter, limitOrders, dynamicFeeModule, v3FeeAdapter, tokenValidator,
-  interfaceMulticall, weth9, tokenDescriptor) is on all five.
+  interfaceMulticall, weth9, tokenDescriptor) is on all six.
 - Arc 5042: the gas coin is USDC with 18 decimals natively, and the same balance is the
   ERC-20 at 0x3600000000000000000000000000000000000000 with 6. Trade the ERC-20 like any
   token; never mix the two precisions. `addresses[5042].weth9` is PeddleSwap's own wrapped
@@ -55,6 +56,12 @@ CHAINS - support all of them, never hard-code one
   transfer", so no `...ETH` router function, no `weth9.deposit()`, no `unwrapWETH9`.
   `addresses[6714].weth9` is only what the routers were built with; no pool uses it.
   Multicall3 is not at the usual address there; `chains[6714]` declares the right one.
+- Gully Chain Testnet 485590: test money only, and the chain may be reset. Gas is ETH and
+  `addresses[485590].weth9` is the chain's own WETH9, so swaps and wrapping work as on Base.
+  Its first RPC endpoint is unreachable from some networks: build that client with
+  `fallback(chains[485590].rpcUrls.default.http.map((url) => http(url)))`, not `http()`.
+  It makes a block only when there is a transaction, so a head that does not move for
+  minutes or hours is normal: never show that as an outage, and never count blocks as time.
 - WETH differs per chain: always `addresses[id].weth9`, never a constant.
 - Show users which chain each item is on (chain name/logo), and switch the wallet to that
   chain only when they act, not when they browse.
@@ -98,7 +105,8 @@ LOCKER
   lockerERC721 `lock(nft, tokenId, unlockTime, lockOwner)`, payable. unlockTime is a unix
   timestamp in seconds, strictly in the future. Approve the token or NFT to the locker first.
 - The fee is paid in the chain's native coin as `msg.value`: read it with `lockFee()` just
-  before sending; do not hard-code it (the owner can change it; 0.03 ETH today).
+  before sending; do not hard-code it (the owner can change it; 0.03 ETH today, and
+  0.0092 ETH on Gully Chain Testnet).
 - TRAP: the lockers on Robinhood Chain (4663) and Sepolia predate the fee-token option, so
   `feeToken()` reverts there. On every chain, call it inside try/catch: a revert or the
   zero address both mean the fee is paid in the native coin as `msg.value`.
@@ -111,7 +119,10 @@ READING LOGS / INDEXING
 - Start backfills at `deploymentBlock[id]`. On Robinhood Chain, `block.number` inside a
   contract is a different numbering from `eth_blockNumber`/`eth_getLogs` (about 35M apart);
   always range logs by `eth_blockNumber`. Keep log ranges at 5,000 blocks or fewer. On
-  Anubis pass both ends as block numbers: its endpoints refuse `toBlock: "latest"`.
+  Anubis pass both ends as block numbers: its endpoints refuse `toBlock: "latest"`. On
+  Gully Chain Testnet `block.number` inside a contract is Ethereum Sepolia's, not the
+  chain's own (millions against thousands), and a log range ending past the head is
+  refused: read `eth_blockNumber` first and use it as `toBlock`.
 
 QUALITY BAR
 - TypeScript strict, no `any` for addresses, no `as` casts on chain ids.

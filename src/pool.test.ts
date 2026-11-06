@@ -156,6 +156,43 @@ describe("Anubis, where the factories were asked", () => {
   });
 });
 
+/**
+ * Gully Chain Testnet, against what its own factories answered.
+ *
+ * The same check as Anubis's, made on 2026-11-06, the day of the deploy: `createPair` and
+ * `createPool` were simulated with `eth_call` on two of the chain's endpoints
+ * (rpc2.gullychain.xyz and the rpc.gullyrpc.xyz gateway), which gave the same addresses.
+ * Nothing was sent, and no pair existed (`allPairsLength()` was 0). It is the second chain
+ * deployed since the V2 pair's init code hash was found to differ between a fresh compile
+ * and the deployed build, so the V2 line is the one that matters most.
+ *
+ * WETH is the record's `weth9`, read from the generated map; the other two are tokens on
+ * the chain's own list (USDC.e, 6 decimals, and FROG).
+ */
+describe("Gully Chain Testnet, where the factories were asked", () => {
+  const GULLY = 485590 as const;
+  const WETH = addresses[GULLY].weth9;
+  const USDC_E = "0x65Ba03c6FA90Ed549f465D4c8f2e784D6eEB7E76";
+  const FROG = "0x661B016D2Dc8E5e418C3B00A4098e341d8637ec1";
+
+  it("computes the V2 pairs the factory would create", () => {
+    expect(computeV2PairAddress(GULLY, WETH, USDC_E)).toBe("0xbDa8bA45cBb33f5A0401b7f24f4d83774516C431");
+    expect(computeV2PairAddress(GULLY, WETH, FROG)).toBe("0x4bF79a987B68c7C2eb449257457A93b9CA8533b5");
+  });
+
+  it("computes the V3 pool the factory would create, at every tier", () => {
+    const expected = {
+      100: "0xC4aaC58B1Ab63933A69a7124108537aad05eF0aB",
+      500: "0xeFAcb74ad300580d19b71fD22ad259877a4747B1",
+      3000: "0xE5891522Eee1FAd542606834883974105aFdb28B",
+      10000: "0x56F07B54923841F8440948939c363Babd4D143Cc",
+    } as const;
+    for (const { fee } of FEE_TIERS) {
+      expect(computeV3PoolAddress(GULLY, WETH, USDC_E, fee), `fee ${fee}`).toBe(expected[fee]);
+    }
+  });
+});
+
 describe("sortTokens", () => {
   it("orders numerically and returns checksummed addresses", () => {
     expect(sortTokens(TOK_B, TOK_A)).toEqual([TOK_A, TOK_B]);

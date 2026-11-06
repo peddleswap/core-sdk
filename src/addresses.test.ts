@@ -40,7 +40,7 @@ describe("addresses", () => {
   it("ships every deployed chain", () => {
     // Numeric comparator, not the default: `sort()` stringifies, and as strings
     // "11155111" sorts before "4663". The same trap `sortTokens` exists to avoid.
-    expect([...chainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 11155111]);
+    expect([...chainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 485590, 11155111]);
   });
 
   it.each(chainIds)("chain %i has every universal contract", (id) => {
@@ -111,6 +111,10 @@ describe("addresses", () => {
     // Anubis: the V2 factory, the first CREATE of the broadcast. The record says 18380937,
     // eleven blocks earlier, which is the block the script read before sending anything.
     expect(deploymentBlock[6714]).toBe(18380948n);
+    // Gully Chain Testnet: the V2 factory, the first CREATE of the broadcast, one block
+    // after the record's 4462. Small because the chain was twelve days old, not because
+    // it is `block.number`, which there is Ethereum Sepolia's and in the millions.
+    expect(deploymentBlock[485590]).toBe(4463n);
   });
 
   it("narrows a plain number through isSupportedChain", () => {
@@ -124,7 +128,7 @@ describe("addresses", () => {
     if (isSupportedChain(fromWallet)) {
       expect(addresses[fromWallet].swapRouter02).toMatch(/^0x[0-9a-fA-F]{40}$/);
     }
-    expect([...supportedChainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 11155111]);
+    expect([...supportedChainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 485590, 11155111]);
   });
 
   it("declares multicall3 so viem can batch", () => {
@@ -175,6 +179,35 @@ describe("addresses", () => {
     }
   });
 
+  it("ships Gully Chain Testnet as a testnet, with ETH as the gas coin", () => {
+    // Deployed 2026-11-06, the second testnet after Sepolia.
+    expect(chains[485590].id).toBe(485590);
+    expect(isSupportedChain(485590)).toBe(true);
+    expect(chains[485590].testnet).toBe(true);
+    expect(chains[11155111].testnet).toBe(true);
+    for (const id of [4663, 8453, 5042, 6714] as const) expect(chains[id].testnet, `${id}`).not.toBe(true);
+    expect(chains[485590].nativeCurrency).toEqual({ name: "Ether", symbol: "ETH", decimals: 18 });
+    // The canonical endpoint first, the rate-limited gateway last, and never the hostname
+    // the chain keeps for its mainnet.
+    expect(chains[485590].rpcUrls.default.http).toEqual([
+      "https://testnet-rpc.gullychain.xyz",
+      "https://rpc2.gullychain.xyz",
+      "https://rpc.gullyrpc.xyz/gullychain/evm/485590",
+    ]);
+    expect(chains[485590].rpcUrls.default.http.map((u) => new URL(u).hostname)).not.toContain(
+      "rpc.gullychain.xyz",
+    );
+    expect(chains[485590].contracts?.multicall3?.address).toBe(
+      "0xcA11bde05977b3631167028862bE2a173976CA11",
+    );
+    // The chain's own WETH9, at par with ETH, and the fee is native value: no fee token.
+    expect(addresses[485590].weth9).toBe("0x26aCCCb2e98ca9e067E58668Aa3B101beF432754");
+    expect(addresses[485590]).toHaveProperty("limitOrders");
+    expect(addresses[485590]).not.toHaveProperty("lockFeeToken");
+    expect(addresses[485590]).not.toHaveProperty("tokenFactory");
+    expect(addresses[485590]).not.toHaveProperty("launchpadFee");
+  });
+
   it("registers Elysium without publishing addresses for it", () => {
     // Registered 2026-11-05, not deployed: the gate Anubis was behind until that day. Its coin's symbol is not
     // asserted here on purpose, so the definition stays the one place that names it.
@@ -198,7 +231,7 @@ describe("addresses", () => {
   });
 
   it("has a limit-order book on every chain since Robinhood Chain got one (2026-10-03)", () => {
-    for (const id of [4663, 8453, 5042, 6714, 11155111] as const) expect(addresses[id]).toHaveProperty("limitOrders");
+    for (const id of [4663, 8453, 5042, 6714, 485590, 11155111] as const) expect(addresses[id]).toHaveProperty("limitOrders");
   });
 
   it("ships Arc with its own wrapped native and USDC as the gas coin", () => {

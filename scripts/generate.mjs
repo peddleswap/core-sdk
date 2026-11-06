@@ -109,6 +109,11 @@ const CHAINS = [
   // `weth9` is the address the routers were built with and cannot be deposited into: on
   // Anubis DAI moves as the token, never as native value (see `anubis` in src/chains.ts).
   { id: 6714, key: "anubis", label: "Anubis Chain" },
+  // A TESTNET, the second after Sepolia. Deployed 2026-11-06 (contracts/GULLY-DEPLOY.md): a
+  // missing record now fails the build. No launchpad there. `weth9` is the chain's own
+  // WETH9, at par with its gas coin, ETH. The chain's docs say it may be reset; if it is,
+  // this record is stale until the redeploy rewrites it.
+  { id: 485590, key: "gully", label: "Gully Chain Testnet" },
   // Registered 2026-11-05, not deployed. No contracts/deployments/1339.json may exist until
   // the deploy writes it: the API reads that file as a real deployment.
   { id: 1339, key: "elysium", label: "Elysium", pending: true },
