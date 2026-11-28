@@ -243,6 +243,11 @@ ABI shipped here does not decode it: that contract predates the `collectFeeBps` 
 its `getLock` returns six words where `lockerERC721Abi` declares seven. Migration across a
 supersession is application logic and needs an ABI this package cannot vouch for.
 
+`lockerERC721V2` is different: it is a second ERC-721 locker that is current, not
+superseded, and it is the same contract as `lockerERC721`, so it ships with
+`lockerERC721V2Abi` (identical to `lockerERC721Abi`). Where a chain has one, new NFT locks
+go to it, and locks already in `lockerERC721` stay there until withdrawn. Read both.
+
 ## Indexing Robinhood Chain
 
 Two things will cost you a day if nobody tells you.

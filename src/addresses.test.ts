@@ -74,6 +74,16 @@ describe("addresses", () => {
     }
   });
 
+  it("publishes a V2 NFT locker only as a second, distinct locker", () => {
+    // `lockerERC721V2` is where new NFT locks go once deployed; `lockerERC721` keeps the
+    // locks it already holds. The same address under both keys would be a bad record.
+    for (const id of chainIds) {
+      const a = addresses[id] as Record<string, string>;
+      if (!a.lockerERC721V2) continue;
+      expect(a.lockerERC721V2.toLowerCase(), `${id}`).not.toBe(a.lockerERC721?.toLowerCase());
+    }
+  });
+
   it("gives every chain a viem definition and a deployment block", () => {
     for (const id of chainIds) {
       expect(chains[id].id).toBe(id);

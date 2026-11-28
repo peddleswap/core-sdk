@@ -152,6 +152,10 @@ const ABI_TARGETS = {
   dynamicFeeModule: "PeddleSwapV3DynamicFeeModule.sol/PeddleSwapV3DynamicFeeModule.json",
   lockerERC20: "PeddleLockerERC20.sol/PeddleLockerERC20.json",
   lockerERC721: "PeddleLockerERC721.sol/PeddleLockerERC721.json",
+  // The second-generation NFT locker: the same contract with a larger fee-adapter registry,
+  // so the same ABI. Published once a chain record carries `lockerERC721V2`; new NFT
+  // locks go there. `lockerERC721V2DeployBlock` is a number and is skipped like `deployBlock`.
+  lockerERC721V2: "PeddleLockerERC721.sol/PeddleLockerERC721.json",
   feeRouter: "PeddleFeeRouter.sol/PeddleFeeRouter.json",
   tokenFactory: "PeddleTokenFactory.sol/PeddleTokenFactory.json",
   limitOrders: "PeddleLimitOrders.sol/PeddleLimitOrders.json",

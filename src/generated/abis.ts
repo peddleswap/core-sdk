@@ -24,6 +24,7 @@ export { interfaceMulticallAbi } from "./interfaceMulticallAbi.js";
 export { dynamicFeeModuleAbi } from "./dynamicFeeModuleAbi.js";
 export { lockerERC20Abi } from "./lockerERC20Abi.js";
 export { lockerERC721Abi } from "./lockerERC721Abi.js";
+export { lockerERC721V2Abi } from "./lockerERC721V2Abi.js";
 export { feeRouterAbi } from "./feeRouterAbi.js";
 export { tokenFactoryAbi } from "./tokenFactoryAbi.js";
 export { limitOrdersAbi } from "./limitOrdersAbi.js";
