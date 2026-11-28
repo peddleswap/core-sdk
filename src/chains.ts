@@ -115,7 +115,10 @@ export const sepolia = defineChain({
       http: [
         // publicnode dropped 2026-09-27: it answers `[]` for historical eth_getLogs ranges
         // that hold logs, so log scans silently miss events.
-        "https://0xrpc.io/sep",
+        // 0xrpc.io dropped 2026-11-28: the name no longer resolves. Tenderly and ethpandaops
+        // serve 5,000-block log ranges and allow browser origins (checked that day).
+        "https://sepolia.gateway.tenderly.co",
+        "https://rpc.sepolia.ethpandaops.io",
         "https://sepolia.rpc.thirdweb.com",
       ],
     },
