@@ -296,7 +296,7 @@ export const gully = defineChain({
     },
   },
   blockExplorers: {
-    default: { name: "Gully Chain Testnet Explorer", url: "https://testnet-explorer.gullychain.xyz" },
+    default: { name: "Gully Chain Testnet Explorer", url: "https://testnet.gullyscan.xyz" },
   },
   contracts: {
     multicall3: { address: "0xcA11bde05977b3631167028862bE2a173976CA11" },

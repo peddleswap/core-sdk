@@ -72,7 +72,7 @@ npm install @peddleswap/sdk viem
 | Arc | `5042` | `23924361` | [arc.etherscan.io](https://arc.etherscan.io) |
 | Anubis Chain | `6714` | `18380948` | [anubisscan.io](https://anubisscan.io) |
 | Sepolia (testnet) | `11155111` | `11680694` | [sepolia.etherscan.io](https://sepolia.etherscan.io) |
-| Gully Chain Testnet (testnet) | `485590` | `4463` | [testnet-explorer.gullychain.xyz](https://testnet-explorer.gullychain.xyz) |
+| Gully Chain Testnet (testnet) | `485590` | `4463` | [testnet.gullyscan.xyz](https://testnet.gullyscan.xyz) |
 
 Everything is generated from the contracts repo's own build output — addresses from the
 deploy broadcast's record, ABIs from solc, CREATE2 init code hashes from the deployed
