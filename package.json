@@ -1,7 +1,7 @@
 {
   "name": "@peddleswap/sdk",
-  "version": "0.1.4",
-  "description": "Addresses, ABIs and chain definitions for PeddleSwap on Robinhood Chain, Base, Arc and Anubis Chain, and on the Sepolia and Gully Chain testnets, generated from the deployed contracts.",
+  "version": "0.2.0",
+  "description": "Addresses, ABIs and chain definitions for PeddleSwap on Robinhood Chain, Base, Arc, Anubis Chain, BNB Chain and Kinetiq Elysium, and on the Sepolia and Gully Chain testnets, generated from the deployed contracts.",
   "license": "MIT",
   "repository": {
     "type": "git",

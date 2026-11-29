@@ -184,6 +184,30 @@ export const addresses = {
     v3PoolDeployer: "0x8f5890e843C89a7f963ecdEFF84D0900518AE106",
     weth9: "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
   },
+  /** BNB Chain (56) — deployed at block 136324000. */
+  56: {
+    dynamicFeeModule: "0x2e03623c495f3912f294bF7cC1598af1110FA28C",
+    feeRouter: "0xd8a99B32aCad8c1ddC709E29992cbC19dF34286D",
+    interfaceMulticall: "0xAda1611232F3369bacba40447Ba5eD853D3597F1",
+    limitOrders: "0x7F5fb39ED1f1B150faef55d3868DA142FDaA0A4d",
+    lockerERC20: "0xb142dD5163beBc9F4125c4abBfb97f9358973612",
+    lockerERC721: "0xe29fe05A54796F0301D7395f98A45DD1fa3025Cf",
+    mixedRouteQuoter: "0x2077810Ccd04C7bb6cae66462DdBa8Bc1AE72f33",
+    positionManager: "0x37bc0bd4250c334d12D9163c6c499bcB26C138A9",
+    quoter: "0x929a2CBb3264B53d32bbB1A345FcB248ec75EDa8",
+    quoterV2: "0x6Eee5aaB26301CF0373F67c503C4823EE57913bF",
+    swapRouter: "0x94C0883ec4A24BD69610bdD408Fd8263119827A2",
+    swapRouter02: "0x897B8d7a4E461F0713Fa6CD0cC9412985a7f0305",
+    tickLens: "0xD5F79bA1D2c6441477A8b5b9dC595E8Fb5B6d96d",
+    tokenDescriptor: "0xacDDF4543b0c99e33a851febef0bDdae7E470B24",
+    tokenValidator: "0x04C144cab58b4aa08A005ff90F5Bb28F798FB89E",
+    v2Factory: "0x0482B678A56c65Bb96Aa82576d8B50a178a35613",
+    v2Router: "0xFc0bd2e4e1E1d80749Df8865850025E419Fe37Fe",
+    v3Factory: "0xe16e255745B1403991D892DF4002ec668a1FE429",
+    v3FeeAdapter: "0x8785Da212D634Da92efA6FA5E4a3e5097ebe56C4",
+    v3PoolDeployer: "0x8f5890e843C89a7f963ecdEFF84D0900518AE106",
+    weth9: "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
+  },
 } as const satisfies Record<number, Record<string, Address>>;
 
 /** Chain ids this package ships addresses for. */

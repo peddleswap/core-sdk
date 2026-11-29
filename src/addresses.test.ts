@@ -40,7 +40,7 @@ describe("addresses", () => {
   it("ships every deployed chain", () => {
     // Numeric comparator, not the default: `sort()` stringifies, and as strings
     // "11155111" sorts before "4663". The same trap `sortTokens` exists to avoid.
-    expect([...chainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 99901, 485590, 11155111]);
+    expect([...chainIds].sort((a, b) => a - b)).toEqual([56, 4663, 5042, 6714, 8453, 99901, 485590, 11155111]);
   });
 
   it.each(chainIds)("chain %i has every universal contract", (id) => {
@@ -138,7 +138,7 @@ describe("addresses", () => {
     if (isSupportedChain(fromWallet)) {
       expect(addresses[fromWallet].swapRouter02).toMatch(/^0x[0-9a-fA-F]{40}$/);
     }
-    expect([...supportedChainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 99901, 485590, 11155111]);
+    expect([...supportedChainIds].sort((a, b) => a - b)).toEqual([56, 4663, 5042, 6714, 8453, 99901, 485590, 11155111]);
   });
 
   it("declares multicall3 so viem can batch", () => {
@@ -233,6 +233,32 @@ describe("addresses", () => {
     expect(Object.keys(chains).map(Number)).not.toContain(1339);
   });
 
+  it("ships BNB Chain (56) with WBNB as its wrapped native", () => {
+    // Deployed 2026-11-28 (contracts/deployments/56.json).
+    expect(chains[56].id).toBe(56);
+    expect(isSupportedChain(56)).toBe(true);
+    // The V2 factory's block, from the broadcast receipts.
+    expect(deploymentBlock[56]).toBe(136324011n);
+    expect(chains[56].nativeCurrency).toMatchObject({ symbol: "BNB", decimals: 18 });
+    expect(chains[56].rpcUrls.default.http[0]).toBe("https://bsc-rpc.publicnode.com");
+    expect(chains[56].blockExplorers?.default.url).toBe("https://bscscan.com");
+    // Read on 2026-11-28 on two endpoints: 3,808 bytes of code at the canonical Multicall3 address.
+    expect(chains[56].contracts?.multicall3?.address.toLowerCase()).toBe("0xca11bde05977b3631167028862be2a173976ca11");
+    // WBNB: symbol() "WBNB", name() "Wrapped BNB", decimals() 18 on two endpoints.
+    expect(addresses[56].weth9).toBe("0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c");
+    // The fee is native value, and there is no launchpad.
+    expect(addresses[56]).not.toHaveProperty("lockFeeToken");
+    expect(addresses[56]).not.toHaveProperty("tokenFactory");
+    expect(addresses[56]).not.toHaveProperty("launchpadFee");
+    // The same deployer sent the same transactions from the same nonce on Kinetiq Elysium,
+    // so every PeddleSwap contract has the same address on both; only the wrapped native differs.
+    for (const [key, value] of Object.entries(addresses[56])) {
+      if (key === "weth9") continue;
+      expect((addresses[99901] as Record<string, string>)[key], key).toBe(value);
+    }
+    expect(addresses[99901].weth9).not.toBe(addresses[56].weth9);
+  });
+
   it("keeps a contract off chains that do not have it", () => {
     // Sepolia carries `launchpadFee`; the mainnets do not. The per-chain object literals
     // make `addresses[4663].launchpadFee` a compile error rather than an undefined that
@@ -243,7 +269,7 @@ describe("addresses", () => {
   });
 
   it("has a limit-order book on every chain since Robinhood Chain got one (2026-10-03)", () => {
-    for (const id of [4663, 8453, 5042, 6714, 99901, 485590, 11155111] as const) expect(addresses[id]).toHaveProperty("limitOrders");
+    for (const id of [4663, 8453, 5042, 6714, 56, 99901, 485590, 11155111] as const) expect(addresses[id]).toHaveProperty("limitOrders");
   });
 
   it("ships Arc with its own wrapped native and USDC as the gas coin", () => {
