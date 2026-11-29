@@ -47,3 +47,18 @@ export {
   tickSpacings,
   type FeeAmount,
 } from "./pool.js";
+
+export {
+  NATIVE,
+  REFERRAL_MAX_FEE_BPS,
+  REFERRAL_NATIVE_REFUSED,
+  Venue,
+  encodeReferralSwap,
+  referralQuote,
+  referralRouterAddress,
+  swapRouter02ExactInputSingle,
+  v2RouterCall,
+  type ExactInputSingleParams,
+  type ReferralSwapParams,
+  type V2RouterCallParams,
+} from "./referral.js";

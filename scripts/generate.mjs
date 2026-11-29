@@ -180,6 +180,19 @@ const ABI_TARGETS = {
   // PeddleSwap contract, so the ABI is the plain ERC-20 interface with its metadata reads
   // -- what a caller needs to approve the locker for the fee.
   lockFeeToken: "IERC20Metadata.sol/IERC20Metadata.json",
+  // Referrals and self-service features (docs/self-service-and-referrals.md). Each is
+  // published on a chain once its record carries the key; until then the ABI ships and the
+  // address does not, which is the same treatment `limitOrders` had before Robinhood had it.
+  referralRouter: "PeddleReferralRouter.sol/PeddleReferralRouter.json",
+  vestingFactory: "PeddleVestingFactory.sol/PeddleVestingFactory.json",
+  farmFactory: "PeddleFarmFactory.sol/PeddleFarmFactory.json",
+  farmDeployer: "PeddleFarmDeployer.sol/PeddleFarmDeployer.json",
+  // Not in any record, like `v3Pool` below: the factories create one per vesting and per
+  // farm. The cancellable vesting wallet's ABI is a superset of the plain one (it adds
+  // `revoke`, `revoker`, `revoked` and `VestingRevoked`), so one ABI reads both kinds.
+  vestingWallet: "PeddleVestingWallet.sol/PeddleVestingWalletRevocable.json",
+  // Each farm is Synthetix's StakingRewards, unchanged.
+  farm: "StakingRewards.sol/StakingRewards.json",
   // The pool itself is never in a deployment record -- pools are CREATE2-deployed per pair
   // -- but it is the contract an integrator reads most, so its ABI ships anyway.
   v3Pool: "PeddleSwapV3Pool.sol/PeddleSwapV3Pool.json",

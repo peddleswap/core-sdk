@@ -260,6 +260,44 @@ superseded, and it is the same contract as `lockerERC721`, so it ships with
 `lockerERC721V2Abi` (identical to `lockerERC721Abi`). Where a chain has one, new NFT locks
 go to it, and locks already in `lockerERC721` stay there until withdrawn. Read both.
 
+## Referral fees
+
+Route trades through `PeddleReferralRouter` and the address you name as `referrer` is paid a
+share of each trade's input (12 bps when deployed, never above `REFERRAL_MAX_FEE_BPS` = 50).
+The trader approves the referral router. Chains gain the router one at a time, so look it up
+at runtime:
+
+```ts
+import {
+  Venue, addresses, encodeReferralSwap, referralRouterAbi, referralRouterAddress, v2RouterCall,
+} from "@peddleswap/sdk";
+
+const router = referralRouterAddress(chainId);
+if (!router) throw new Error("no referral router on this chain yet");
+
+// 1. What the router underneath may spend, at the live rate.
+const [, budget] = await client.readContract({
+  address: router, abi: referralRouterAbi, functionName: "quote", args: [amountIn, referrer],
+});
+
+// 2. The router call, spending `budget`. 3. The referral swap itself.
+const routerCall = v2RouterCall({ budget, amountOutMin, path: [tokenIn, tokenOut], to: trader, deadline });
+const { data, value } = encodeReferralSwap({
+  venue: Venue.V2Router, tokenIn, amountIn, tokenOut, recipient: trader, referrer, routerCall,
+});
+await wallet.sendTransaction({ to: router, data, value });
+```
+
+`swapRouter02ExactInputSingle` builds the V3 equivalent for `Venue.SwapRouter02`. Pass
+`NATIVE` (the zero address) as `tokenIn` or `tokenOut` for the chain's coin, except on Anubis
+and Arc (`REFERRAL_NATIVE_REFUSED`), where the router refuses value and the coin trades as its
+ERC-20.
+
+The vesting factory, the farm factory and what they create ship as `vestingFactoryAbi`,
+`vestingWalletAbi`, `farmFactoryAbi`, `farmDeployerAbi` and `farmAbi` (Synthetix
+`StakingRewards`). Their addresses appear under `vestingFactory`, `farmFactory` and
+`farmDeployer` on each chain once deployed there.
+
 ## Indexing Robinhood Chain
 
 Two things will cost you a day if nobody tells you.
@@ -307,14 +345,19 @@ client with viem's `fallback` over the whole list rather than `http()` alone.
 - `computeV3PoolAddress`, `computeV2PairAddress`, `sortTokens` — CREATE2 derivation
 - `FEE_TIERS`, `tickSpacings`, `FeeAmount`
 - `initCodeHashes`
-- 26 ABIs, each `as const` so viem infers argument and return types — one for **every**
+- `encodeReferralSwap`, `referralQuote`, `referralRouterAddress`, `v2RouterCall`,
+  `swapRouter02ExactInputSingle`, `Venue`, `NATIVE`, `REFERRAL_MAX_FEE_BPS`,
+  `REFERRAL_NATIVE_REFUSED` — referral-router calldata
+- 33 ABIs, each `as const` so viem infers argument and return types — one for **every**
   address the package ships, which is asserted by a test rather than left to judgement:
   `v2FactoryAbi`, `v2RouterAbi`, `v2PairAbi`, `v3FactoryAbi`, `v3PoolAbi`,
   `v3PoolDeployerAbi`, `swapRouterAbi`, `swapRouter02Abi`, `positionManagerAbi`,
   `quoterAbi`, `quoterV2Abi`, `mixedRouteQuoterAbi`, `tickLensAbi`, `tokenValidatorAbi`,
   `interfaceMulticallAbi`, `dynamicFeeModuleAbi`, `lockerERC20Abi`, `lockerERC721Abi`,
-  `feeRouterAbi`, `tokenFactoryAbi`, `tokenDescriptorAbi`, `v3FeeAdapterAbi`,
-  `limitOrdersAbi`, `launchpadFeeAbi`, `weth9Abi`, `lockFeeTokenAbi`
+  `lockerERC721V2Abi`, `feeRouterAbi`, `tokenFactoryAbi`, `tokenDescriptorAbi`,
+  `v3FeeAdapterAbi`, `limitOrdersAbi`, `launchpadFeeAbi`, `weth9Abi`, `lockFeeTokenAbi`,
+  `referralRouterAbi`, `vestingFactoryAbi`, `vestingWalletAbi`, `farmFactoryAbi`,
+  `farmDeployerAbi`, `farmAbi`
 
 Reads batch through Multicall3 on every chain — the chain objects declare it, so viem
 folds a page of pool reads into one round trip without any setup.
