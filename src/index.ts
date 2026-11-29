@@ -10,7 +10,7 @@
  * Gully Chain Testnet makes a block only when there is a transaction, and `block.number`
  * inside a contract there is not its own block number: read the note on `gully` before
  * indexing it.
- * Elysium (1339) is registered -- its viem definition ships in `chains` -- but has no
+ * Kinetiq Elysium (99901) is registered -- its viem definition ships in `chains` -- but has no
  * addresses until its deploy lands; `isSupportedChain` is the gate for that.
  *
  * Everything under `./generated` is emitted by `scripts/generate.mjs` from the contracts

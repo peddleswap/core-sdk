@@ -32,7 +32,7 @@ CHAINS - support all of them, never hard-code one
 - Deployed: Robinhood Chain 4663, Base 8453, Arc 5042, Anubis Chain 6714, and two testnets,
   Sepolia 11155111 and Gully Chain Testnet 485590 (`chains[id].testnet` is true on those:
   label them as testnets and keep them apart from the mainnets). Iterate `supportedChainIds` instead of listing ids, so a chain added in a later
-  SDK version works without code changes. `chains` also includes Elysium 1339, which is
+  SDK version works without code changes. `chains` also includes Kinetiq Elysium 99901, which is
   registered but NOT deployed; only `isSupportedChain(id)` decides whether PeddleSwap
   contracts exist there.
 - `addresses[chainId]` is typed per chain. A `number` from a wallet (useChainId, wallet

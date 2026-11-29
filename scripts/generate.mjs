@@ -114,9 +114,10 @@ const CHAINS = [
   // WETH9, at par with its gas coin, ETH. The chain's docs say it may be reset; if it is,
   // this record is stale until the redeploy rewrites it.
   { id: 485590, key: "gully", label: "Gully Chain Testnet" },
-  // Registered 2026-11-05, not deployed. No contracts/deployments/1339.json may exist until
+  // Kinetiq Elysium, registered 2026-11-28, not deployed (Elysium 1339 was dropped that day). No
+  // contracts/deployments/99901.json may exist until
   // the deploy writes it: the API reads that file as a real deployment.
-  { id: 1339, key: "elysium", label: "Elysium", pending: true },
+  { id: 99901, key: "elysium", label: "Elysium", pending: true },
 ];
 
 /**
