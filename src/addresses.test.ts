@@ -40,7 +40,7 @@ describe("addresses", () => {
   it("ships every deployed chain", () => {
     // Numeric comparator, not the default: `sort()` stringifies, and as strings
     // "11155111" sorts before "4663". The same trap `sortTokens` exists to avoid.
-    expect([...chainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 485590, 11155111]);
+    expect([...chainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 99901, 485590, 11155111]);
   });
 
   it.each(chainIds)("chain %i has every universal contract", (id) => {
@@ -138,7 +138,7 @@ describe("addresses", () => {
     if (isSupportedChain(fromWallet)) {
       expect(addresses[fromWallet].swapRouter02).toMatch(/^0x[0-9a-fA-F]{40}$/);
     }
-    expect([...supportedChainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 485590, 11155111]);
+    expect([...supportedChainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 99901, 485590, 11155111]);
   });
 
   it("declares multicall3 so viem can batch", () => {
@@ -218,17 +218,19 @@ describe("addresses", () => {
     expect(addresses[485590]).not.toHaveProperty("launchpadFee");
   });
 
-  it("registers Elysium without publishing addresses for it", () => {
-    // Registered 2026-11-05, not deployed: the gate Anubis was behind until that day. Its coin's symbol is not
-    // asserted here on purpose, so the definition stays the one place that names it.
-    expect(chains[1339].id).toBe(1339);
-    expect(isSupportedChain(1339)).toBe(false);
-    expect(Object.keys(addresses).map(Number)).not.toContain(1339);
-    expect(chains[1339].rpcUrls.default.http[0]).toBe("https://rpc.elysiumchain.tech");
-    expect(chains[1339].nativeCurrency.decimals).toBe(18);
-    // Checked live: the canonical Multicall3 address has no code on 1339 and the chain has
-    // no other Multicall3, so declaring one would make every batched read revert.
-    expect(chains[1339].contracts?.multicall3).toBeUndefined();
+  it("ships Kinetiq Elysium (99901), and Elysium 1339 not at all", () => {
+    // Deployed 2026-11-28 (contracts/deployments/99901.json).
+    expect(chains[99901].id).toBe(99901);
+    expect(isSupportedChain(99901)).toBe(true);
+    expect(Object.keys(addresses).map(Number)).toContain(99901);
+    // The V2 factory's block, from the broadcast receipts.
+    expect(deploymentBlock[99901]).toBe(12498731n);
+    expect(chains[99901].rpcUrls.default.http[0]).toBe("https://rpc.elysium.kinetiq.xyz");
+    expect(chains[99901].nativeCurrency).toEqual({ name: "HYPE", symbol: "HYPE", decimals: 18 });
+    // Read on 2026-11-28: 3,808 bytes of code at the canonical Multicall3 address.
+    expect(chains[99901].contracts?.multicall3?.address).toBe("0xcA11bde05977b3631167028862bE2a173976CA11");
+    // Elysium 1339 (PYR) was dropped the same day.
+    expect(Object.keys(chains).map(Number)).not.toContain(1339);
   });
 
   it("keeps a contract off chains that do not have it", () => {
@@ -241,7 +243,7 @@ describe("addresses", () => {
   });
 
   it("has a limit-order book on every chain since Robinhood Chain got one (2026-10-03)", () => {
-    for (const id of [4663, 8453, 5042, 6714, 485590, 11155111] as const) expect(addresses[id]).toHaveProperty("limitOrders");
+    for (const id of [4663, 8453, 5042, 6714, 99901, 485590, 11155111] as const) expect(addresses[id]).toHaveProperty("limitOrders");
   });
 
   it("ships Arc with its own wrapped native and USDC as the gas coin", () => {

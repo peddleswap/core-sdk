@@ -308,37 +308,45 @@ export const gully = defineChain({
 });
 
 /**
- * Elysium mainnet (1339) -- REGISTERED, NOT YET DEPLOYED. viem ships only its testnet.
+ * Kinetiq Elysium mainnet (99901) -- deployed 2026-11-28 (contracts/deployments/99901.json).
+ * viem (2.56.3, the version this repo installs) ships no definition for it.
  *
- * Checked live on 2026-11-05 against both endpoints below:
+ * An Arbitrum Orbit L2 that settles to HyperEVM (999). Checked live on 2026-11-28 through
+ * https://rpc.elysium.kinetiq.xyz, the chain's public endpoint (its docs send production
+ * traffic to Alchemy, which needs a key):
  *
- *   - `eth_chainId` returns 0x53b = 1339, three times out of three on each. They are the two
- *     of the four endpoints in chainlist.org and chainid.network that answered: the other
- *     two returned 503 and 429 "public rate limit exceeded". thirdweb caps `eth_getLogs` at
- *     1,000 blocks and rate-limits a burst, so it is second.
- *   - The native coin is PYR, 18 decimals, an ordinary native coin: the chain's explorer
- *     (elysiumscan.com) names it so and prices fees in it, and both registries agree.
- *   - There is NO Multicall3. `eth_getCode` at the canonical 0xcA11bde0... address is empty,
- *     and the only multicall the explorer lists is a Multicall2 without `aggregate3`. So
- *     none is declared: viem will not batch reads here until one exists and is added.
+ *   - `eth_chainId` returns 0x1863d = 99901, `net_version` 99901; the client is nitro.
+ *   - The native coin is HYPE, 18 decimals (the chain's docs; chainlist.org and
+ *     chainid.network agree). Its wrapped form is WHYPE `0xbA87…5E81`, which wraps and
+ *     unwraps 1:1 (deposit then withdraw, simulated with `eth_call`).
+ *   - Multicall3 is at the canonical address, 3,808 bytes of code.
+ *   - `block.number` inside a contract is HyperEVM's, as on any Orbit chain. Use
+ *     `eth_blockNumber`'s numbering for logs.
+ *
+ * Not Elysium 1339 (PYR), which this package registered under the same export name from
+ * 2026-11-05 and which was dropped on 2026-11-28 (its RPC did not answer; the owner chose
+ * Kinetiq Elysium). 1339 never had addresses here.
  */
 export const elysium = defineChain({
-  id: 1339,
+  id: 99901,
   name: "Elysium",
-  nativeCurrency: { name: "PYR", symbol: "PYR", decimals: 18 },
+  nativeCurrency: { name: "HYPE", symbol: "HYPE", decimals: 18 },
   rpcUrls: {
-    default: { http: ["https://rpc.elysiumchain.tech", "https://1339.rpc.thirdweb.com"] },
+    default: { http: ["https://rpc.elysium.kinetiq.xyz"] },
   },
-  blockExplorers: { default: { name: "Elysium Explorer", url: "https://elysiumscan.com" } },
+  blockExplorers: { default: { name: "Elysium Explorer", url: "https://elysium.kinetiq.xyz/explorer" } },
+  contracts: {
+    multicall3: { address: "0xcA11bde05977b3631167028862bE2a173976CA11" },
+  },
   testnet: false,
 });
 
 /**
  * Every chain this package knows, keyed by id -- deployed or registered.
  *
- * This is a SUPERSET of the chains in `addresses`: Elysium (1339) is here before its
- * contracts are, as Anubis (6714) was until 2026-11-05. Having a viem definition says
- * nothing about whether
+ * This can be a SUPERSET of the chains in `addresses`: a chain is registered here before its
+ * contracts are, as Anubis (6714) was until 2026-11-05 and Kinetiq Elysium (99901) until
+ * 2026-11-28. Having a viem definition says nothing about whether
  * PeddleSwap is deployed there; `isSupportedChain` is the question to ask for that.
  *
  * Two of them are testnets, Sepolia (11155111) and Gully Chain Testnet (485590), and say
@@ -351,7 +359,7 @@ export const chains = {
   5042: arc,
   6714: anubis,
   485590: gully,
-  1339: elysium,
+  99901: elysium,
 } as const;
 
 /**
@@ -398,8 +406,13 @@ export const deploymentBlock = {
   // code at this one. This is the chain's own block number, the one `eth_getLogs` takes,
   // not the `block.number` a contract sees there.
   485590: 4463n,
-  // `satisfies` is the reminder: when a regenerate adds a chain to `addresses` (Elysium,
-  // once deployments/1339.json exists), this stops compiling until its block is added.
+  // The first CREATE in contracts/broadcast/Deploy.s.sol/99901/run-latest.json, the V2
+  // factory (the record's deployBlock is 12498620, read before the broadcast). The chain's
+  // public endpoint, the only one reachable, showed no code at the factory's address at
+  // 12498730 and its code at this one (2026-11-29). The chain's own block number, as on Gully.
+  99901: 12498731n,
+  // `satisfies` is the reminder: when a regenerate adds a chain to `addresses`, this stops
+  // compiling until its block is added.
   // Take it from the broadcast receipts, not blindly from the record's `deployBlock`.
 } as const satisfies Record<SupportedChainId, bigint>;
 
