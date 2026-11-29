@@ -40,7 +40,7 @@ describe("addresses", () => {
   it("ships every deployed chain", () => {
     // Numeric comparator, not the default: `sort()` stringifies, and as strings
     // "11155111" sorts before "4663". The same trap `sortTokens` exists to avoid.
-    expect([...chainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 485590, 11155111]);
+    expect([...chainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 99901, 485590, 11155111]);
   });
 
   it.each(chainIds)("chain %i has every universal contract", (id) => {
@@ -128,7 +128,7 @@ describe("addresses", () => {
     if (isSupportedChain(fromWallet)) {
       expect(addresses[fromWallet].swapRouter02).toMatch(/^0x[0-9a-fA-F]{40}$/);
     }
-    expect([...supportedChainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 485590, 11155111]);
+    expect([...supportedChainIds].sort((a, b) => a - b)).toEqual([4663, 5042, 6714, 8453, 99901, 485590, 11155111]);
   });
 
   it("declares multicall3 so viem can batch", () => {
@@ -208,11 +208,13 @@ describe("addresses", () => {
     expect(addresses[485590]).not.toHaveProperty("launchpadFee");
   });
 
-  it("registers Kinetiq Elysium (99901) without publishing addresses for it, and 1339 not at all", () => {
-    // Registered 2026-11-28, not deployed: the gate Anubis was behind until 2026-11-05.
+  it("ships Kinetiq Elysium (99901), and Elysium 1339 not at all", () => {
+    // Deployed 2026-11-28 (contracts/deployments/99901.json).
     expect(chains[99901].id).toBe(99901);
-    expect(isSupportedChain(99901)).toBe(false);
-    expect(Object.keys(addresses).map(Number)).not.toContain(99901);
+    expect(isSupportedChain(99901)).toBe(true);
+    expect(Object.keys(addresses).map(Number)).toContain(99901);
+    // The V2 factory's block, from the broadcast receipts.
+    expect(deploymentBlock[99901]).toBe(12498731n);
     expect(chains[99901].rpcUrls.default.http[0]).toBe("https://rpc.elysium.kinetiq.xyz");
     expect(chains[99901].nativeCurrency).toEqual({ name: "HYPE", symbol: "HYPE", decimals: 18 });
     // Read on 2026-11-28: 3,808 bytes of code at the canonical Multicall3 address.
@@ -231,7 +233,7 @@ describe("addresses", () => {
   });
 
   it("has a limit-order book on every chain since Robinhood Chain got one (2026-10-03)", () => {
-    for (const id of [4663, 8453, 5042, 6714, 485590, 11155111] as const) expect(addresses[id]).toHaveProperty("limitOrders");
+    for (const id of [4663, 8453, 5042, 6714, 99901, 485590, 11155111] as const) expect(addresses[id]).toHaveProperty("limitOrders");
   });
 
   it("ships Arc with its own wrapped native and USDC as the gas coin", () => {

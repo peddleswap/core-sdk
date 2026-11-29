@@ -308,8 +308,8 @@ export const gully = defineChain({
 });
 
 /**
- * Kinetiq Elysium mainnet (99901) -- REGISTERED, NOT YET DEPLOYED. viem (2.56.3, the version
- * this repo installs) ships no definition for it.
+ * Kinetiq Elysium mainnet (99901) -- deployed 2026-11-28 (contracts/deployments/99901.json).
+ * viem (2.56.3, the version this repo installs) ships no definition for it.
  *
  * An Arbitrum Orbit L2 that settles to HyperEVM (999). Checked live on 2026-11-28 through
  * https://rpc.elysium.kinetiq.xyz, the chain's public endpoint (its docs send production
@@ -325,7 +325,7 @@ export const gully = defineChain({
  *
  * Not Elysium 1339 (PYR), which this package registered under the same export name from
  * 2026-11-05 and which was dropped on 2026-11-28 (its RPC did not answer; the owner chose
- * Kinetiq Elysium). Neither chain ever had addresses here.
+ * Kinetiq Elysium). 1339 never had addresses here.
  */
 export const elysium = defineChain({
   id: 99901,
@@ -344,9 +344,9 @@ export const elysium = defineChain({
 /**
  * Every chain this package knows, keyed by id -- deployed or registered.
  *
- * This is a SUPERSET of the chains in `addresses`: Kinetiq Elysium (99901) is here before its
- * contracts are, as Anubis (6714) was until 2026-11-05. Having a viem definition says
- * nothing about whether
+ * This can be a SUPERSET of the chains in `addresses`: a chain is registered here before its
+ * contracts are, as Anubis (6714) was until 2026-11-05 and Kinetiq Elysium (99901) until
+ * 2026-11-28. Having a viem definition says nothing about whether
  * PeddleSwap is deployed there; `isSupportedChain` is the question to ask for that.
  *
  * Two of them are testnets, Sepolia (11155111) and Gully Chain Testnet (485590), and say
@@ -406,8 +406,13 @@ export const deploymentBlock = {
   // code at this one. This is the chain's own block number, the one `eth_getLogs` takes,
   // not the `block.number` a contract sees there.
   485590: 4463n,
-  // `satisfies` is the reminder: when a regenerate adds a chain to `addresses` (Kinetiq Elysium,
-  // once deployments/99901.json exists), this stops compiling until its block is added.
+  // The first CREATE in contracts/broadcast/Deploy.s.sol/99901/run-latest.json, the V2
+  // factory (the record's deployBlock is 12498620, read before the broadcast). The chain's
+  // public endpoint, the only one reachable, showed no code at the factory's address at
+  // 12498730 and its code at this one (2026-11-29). The chain's own block number, as on Gully.
+  99901: 12498731n,
+  // `satisfies` is the reminder: when a regenerate adds a chain to `addresses`, this stops
+  // compiling until its block is added.
   // Take it from the broadcast receipts, not blindly from the record's `deployBlock`.
 } as const satisfies Record<SupportedChainId, bigint>;
 

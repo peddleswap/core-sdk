@@ -115,11 +115,10 @@ be reset. Gas is ETH and `addresses[485590].weth9` is the chain's own WETH9, so 
 like Base. If you index it or measure time on it, see
 [Indexing Gully Chain Testnet](#indexing-gully-chain-testnet) first.
 
-Kinetiq Elysium (`99901`, gas in HYPE) is **registered but not yet deployed**: its viem definition ships in
-`chains` (and as `elysium`) so you can build a client for it, but `addresses` has no entry
-and `isSupportedChain(99901)` returns `false` until its contracts are live and a new version
-is published. Up to 0.1.4, `chains` and `elysium` named a different chain, Elysium `1339` (PYR),
-which had no addresses here either and was dropped on 2026-11-28.
+Kinetiq Elysium (`99901`, gas in HYPE) was deployed on 2026-11-28: from the next version after
+0.1.4, `addresses[99901]` carries its contracts and `isSupportedChain(99901)` returns `true`.
+Up to 0.1.4, `chains` and `elysium` named a different chain, Elysium `1339` (PYR), which never
+had addresses here and was dropped the same day.
 
 ## Integrating with Claude
 
@@ -286,7 +285,7 @@ client with viem's `fallback` over the whole list rather than `http()` alone.
 
 - `addresses`, `SupportedChainId`, `AddressesFor` — per-chain, typed
 - `chains`, `robinhood`, `sepolia`, `base`, `arc`, `anubis`, `gully`, `elysium`, `deploymentBlock` —
-  viem chain definitions (`chains` also carries the registered-but-undeployed Kinetiq Elysium, 99901)
+  viem chain definitions
 - `supportedChainIds`, `isSupportedChain` — narrowing a plain `number`
 - `computeV3PoolAddress`, `computeV2PairAddress`, `sortTokens` — CREATE2 derivation
 - `FEE_TIERS`, `tickSpacings`, `FeeAmount`
@@ -349,11 +348,11 @@ Release and mirroring instructions are in [PUBLISHING.md](https://github.com/ped
 
 ### Adding a chain after its deploy
 
-Kinetiq Elysium (`99901`) is listed in `CHAINS` in `scripts/generate.mjs` with `pending: true`
-(Base went through these steps on 2026-09-27, Arc on 2026-10-02, Anubis on 2026-11-05 and
-Gully Chain Testnet on 2026-11-06): a
+A chain that is registered before its deploy is listed in `CHAINS` in `scripts/generate.mjs`
+with `pending: true` (Base went through these steps on 2026-09-27, Arc on 2026-10-02, Anubis
+on 2026-11-05, Gully Chain Testnet on 2026-11-06 and Kinetiq Elysium on 2026-11-28): a
 missing `contracts/deployments/<id>.json` is skipped with a notice rather than failing the
-build. Once the deploy has written that record:
+build. Once the deploy has written that record, take `pending` off and:
 
 1. `npm run gen` — the chain appears in `src/generated/addresses.ts` on its own, and
    `supportedChainIds` / `isSupportedChain` follow because they derive from it.
