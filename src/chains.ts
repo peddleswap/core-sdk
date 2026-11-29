@@ -1,5 +1,5 @@
 import { defineChain } from "viem";
-import { base as viemBase, sepolia as viemSepolia } from "viem/chains";
+import { base as viemBase, bsc as viemBsc, sepolia as viemSepolia } from "viem/chains";
 
 import { addresses, type SupportedChainId } from "./generated/addresses.js";
 
@@ -334,11 +334,49 @@ export const elysium = defineChain({
   rpcUrls: {
     default: { http: ["https://rpc.elysium.kinetiq.xyz"] },
   },
-  blockExplorers: { default: { name: "Elysium Explorer", url: "https://elysium.kinetiq.xyz/explorer" } },
+  // Address pages are at the site root (the chain's contract list links elysium.kinetiq.xyz/address/0x...,
+  // and chainid.network files this base URL as EIP-3091); /explorer is only the front page.
+  blockExplorers: { default: { name: "Elysium Explorer", url: "https://elysium.kinetiq.xyz" } },
   contracts: {
     multicall3: { address: "0xcA11bde05977b3631167028862bE2a173976CA11" },
   },
   testnet: false,
+});
+
+/**
+ * BNB Chain (56) -- DEPLOYED 2026-11-28 (contracts/deployments/56.json), without the
+ * launchpad (`tokenFactory`).
+ *
+ * viem's own `bsc` is right apart from its RPC list (id 56, BNB with 18 decimals, BscScan,
+ * Multicall3 at the canonical address: 3,808 bytes of code there, read on two endpoints), so
+ * only `rpcUrls` is replaced. The gas coin is BNB, an ordinary native coin:
+ * `addresses[56].weth9` is WBNB `0xbb4C…095c` ("Wrapped BNB", 18 decimals), which wraps and
+ * unwraps 1:1 (deposit then withdraw, simulated with `eth_call`), so the routers' `...ETH`
+ * functions work as on Base. The lock fee is paid in BNB as `msg.value`.
+ *
+ * WATCH THE DECIMALS: USDT (`0x55d3…7955`) and USDC (`0x8AC7…580d`) both answer
+ * `decimals()` 18 on BNB Chain, not the 6 they have on most chains (read on two endpoints).
+ *
+ * THE ENDPOINTS, AND LOGS
+ *
+ * All three answered `eth_chainId` 0x38 and an `eth_call` on 2026-11-28. Only the first
+ * serves `eth_getLogs` (1,000 and 5,000 blocks below the head, same rows as a second
+ * provider); the two `bsc-dataseed` hosts answer -32005 "limit exceeded" to any log range,
+ * so they are tail entries for calls. publicnode refuses older history without a token
+ * ("Archive requests require a personal token"), and a block is about 0.45 s here: to read
+ * logs from `deploymentBlock` onwards, use an endpoint of your own.
+ */
+export const bsc = defineChain({
+  ...viemBsc,
+  rpcUrls: {
+    default: {
+      http: [
+        "https://bsc-rpc.publicnode.com",
+        "https://bsc-dataseed.bnbchain.org",
+        "https://bsc-dataseed1.defibit.io",
+      ],
+    },
+  },
 });
 
 /**
@@ -360,6 +398,7 @@ export const chains = {
   6714: anubis,
   485590: gully,
   99901: elysium,
+  56: bsc,
 } as const;
 
 /**
@@ -411,6 +450,10 @@ export const deploymentBlock = {
   // public endpoint, the only one reachable, showed no code at the factory's address at
   // 12498730 and its code at this one (2026-11-29). The chain's own block number, as on Gully.
   99901: 12498731n,
+  // The first CREATE in contracts/broadcast/Deploy.s.sol/56/run-latest.json, the V2 factory
+  // (the record's deployBlock is 136324000, read before the broadcast). Its timestamp is
+  // 2026-11-29 00:09:42 UTC, on two endpoints.
+  56: 136324011n,
   // `satisfies` is the reminder: when a regenerate adds a chain to `addresses`, this stops
   // compiling until its block is added.
   // Take it from the broadcast receipts, not blindly from the record's `deployBlock`.

@@ -118,6 +118,9 @@ const CHAINS = [
   // record now fails the build. No launchpad there. `weth9` is WHYPE, at par with HYPE, the
   // gas coin. Elysium 1339 was dropped the same day.
   { id: 99901, key: "elysium", label: "Elysium" },
+  // BNB Chain, deployed 2026-11-28 (contracts/BSC-DEPLOY.md): a missing record fails the
+  // build. No launchpad there. `weth9` is WBNB, at par with BNB, the gas coin.
+  { id: 56, key: "bsc", label: "BNB Chain" },
 ];
 
 /**

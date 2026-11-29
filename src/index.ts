@@ -1,17 +1,18 @@
 /**
  * @peddleswap/sdk -- addresses, ABIs and chain definitions for PeddleSwap.
  *
- * Six deployments ship here: Robinhood Chain mainnet (4663), Base (8453), Arc (5042),
- * Anubis Chain (6714) and two testnets, Sepolia (11155111) and Gully Chain Testnet
- * (485590). Base, Arc, Anubis and Gully have no launchpad (`tokenFactory`): launches run
- * on the Peddles launch contracts (`@peddles/sdk`).
+ * Eight deployments ship here: Robinhood Chain mainnet (4663), Base (8453), Arc (5042),
+ * Anubis Chain (6714), BNB Chain (56), Kinetiq Elysium (99901) and two testnets, Sepolia
+ * (11155111) and Gully Chain Testnet (485590). Only Robinhood Chain and Sepolia have the
+ * retired launchpad (`tokenFactory`): launches run on the Peddles launch contracts
+ * (`@peddles/sdk`).
  * On Anubis the gas coin is DAI and moves only as a token: read the note on `anubis` in
  * `chains.ts` before sending anything there.
  * Gully Chain Testnet makes a block only when there is a transaction, and `block.number`
  * inside a contract there is not its own block number: read the note on `gully` before
  * indexing it.
- * Kinetiq Elysium (99901) is registered -- its viem definition ships in `chains` -- but has no
- * addresses until its deploy lands; `isSupportedChain` is the gate for that.
+ * On BNB Chain USDT and USDC have 18 decimals, and on Kinetiq Elysium the gas coin is HYPE:
+ * read the notes on `bsc` and `elysium` in `chains.ts`.
  *
  * Everything under `./generated` is emitted by `scripts/generate.mjs` from the contracts
  * repo's own build output -- addresses from the deploy broadcast's record, ABIs from solc,
@@ -27,6 +28,7 @@ export {
   anubis,
   arc,
   base,
+  bsc,
   chains,
   deploymentBlock,
   elysium,

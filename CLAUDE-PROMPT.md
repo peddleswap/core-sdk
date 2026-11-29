@@ -29,12 +29,13 @@ SETUP
   RPC lists and Multicall3: `createPublicClient({ chain: chains[id], transport: http() })`.
 
 CHAINS - support all of them, never hard-code one
-- Deployed: Robinhood Chain 4663, Base 8453, Arc 5042, Anubis Chain 6714, and two testnets,
+- Deployed: Robinhood Chain 4663, Base 8453, Arc 5042, Anubis Chain 6714, BNB Chain 56,
+  Kinetiq Elysium 99901 (the last two from SDK 0.2.0), and two testnets,
   Sepolia 11155111 and Gully Chain Testnet 485590 (`chains[id].testnet` is true on those:
   label them as testnets and keep them apart from the mainnets). Iterate `supportedChainIds` instead of listing ids, so a chain added in a later
-  SDK version works without code changes. `chains` also includes Kinetiq Elysium 99901, which is
-  registered but NOT deployed; only `isSupportedChain(id)` decides whether PeddleSwap
-  contracts exist there.
+  SDK version works without code changes. `chains` can name a chain before its contracts are there;
+  only `isSupportedChain(id)` decides whether PeddleSwap contracts exist on a chain.
+  On BNB Chain, USDT and USDC have 18 decimals: read `decimals()`, never assume 6.
 - `addresses[chainId]` is typed per chain. A `number` from a wallet (useChainId, wallet
   events) must be narrowed with `if (!isSupportedChain(chainId)) ...` first. Never write
   `addresses[chainId as SupportedChainId]`: on an unsupported chain it yields undefined and

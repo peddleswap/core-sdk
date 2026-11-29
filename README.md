@@ -71,6 +71,8 @@ npm install @peddleswap/sdk viem
 | Base | `8453` | `51852486` | [basescan.org](https://basescan.org) |
 | Arc | `5042` | `23924361` | [arc.etherscan.io](https://arc.etherscan.io) |
 | Anubis Chain | `6714` | `18380948` | [anubisscan.io](https://anubisscan.io) |
+| BNB Chain | `56` | `136324011` | [bscscan.com](https://bscscan.com) |
+| Kinetiq Elysium | `99901` | `12498731` | [elysium.kinetiq.xyz](https://elysium.kinetiq.xyz) |
 | Sepolia (testnet) | `11155111` | `11680694` | [sepolia.etherscan.io](https://sepolia.etherscan.io) |
 | Gully Chain Testnet (testnet) | `485590` | `4463` | [testnet.gullyscan.xyz](https://testnet.gullyscan.xyz) |
 
@@ -85,8 +87,9 @@ npm install @peddleswap/sdk viem
 
 `viem` is a peer dependency; bring your own so you don't end up with two copies.
 
-Six chains ship addresses: Robinhood Chain (`4663`), Base (`8453`), Arc (`5042`), Anubis
-Chain (`6714`) and two testnets, Sepolia (`11155111`) and Gully Chain Testnet (`485590`). `tokenFactory` (Robinhood Chain and Sepolia only) is PeddleSwap's earlier launchpad and is
+Eight chains ship addresses: Robinhood Chain (`4663`), Base (`8453`), Arc (`5042`), Anubis
+Chain (`6714`), BNB Chain (`56`), Kinetiq Elysium (`99901`) and two testnets, Sepolia
+(`11155111`) and Gully Chain Testnet (`485590`). `tokenFactory` (Robinhood Chain and Sepolia only) is PeddleSwap's earlier launchpad and is
 retired: token launches now run on the Peddles launch contracts (`@peddles/sdk`).
 
 On Arc the gas coin is USDC (18 decimals natively) and the same balance is the ERC-20 at
@@ -115,10 +118,19 @@ be reset. Gas is ETH and `addresses[485590].weth9` is the chain's own WETH9, so 
 like Base. If you index it or measure time on it, see
 [Indexing Gully Chain Testnet](#indexing-gully-chain-testnet) first.
 
-Kinetiq Elysium (`99901`, gas in HYPE) was deployed on 2026-11-28: from the next version after
-0.1.4, `addresses[99901]` carries its contracts and `isSupportedChain(99901)` returns `true`.
-Up to 0.1.4, `chains` and `elysium` named a different chain, Elysium `1339` (PYR), which never
-had addresses here and was dropped the same day.
+BNB Chain (`56`, gas in BNB) and Kinetiq Elysium (`99901`, gas in HYPE) were deployed on
+2026-11-28 and ship from **0.2.0**: `addresses[56]` and `addresses[99901]` carry their
+contracts, `isSupportedChain` returns `true` for both, and `bsc` is a new export. The gas
+coin is an ordinary native coin on both, wrapped 1:1 by `weth9` (WBNB on BNB Chain, WHYPE on
+Elysium), so they are used like Base. Two things to know:
+
+- **USDT and USDC have 18 decimals on BNB Chain**, not 6. Read `decimals()`, never assume it.
+- **Logs from the deploy block need your own endpoint on BNB Chain.** Of the public
+  endpoints in `chains[56]`, only the first serves `eth_getLogs`, and only for recent blocks.
+
+Why a minor version: up to 0.1.4, `chains` and `elysium` named a different chain, Elysium
+`1339` (PYR), which never had addresses here and was dropped on 2026-11-28. From 0.2.0
+`elysium` is Kinetiq Elysium (`99901`).
 
 ## Integrating with Claude
 
@@ -284,7 +296,7 @@ client with viem's `fallback` over the whole list rather than `http()` alone.
 ## What's exported
 
 - `addresses`, `SupportedChainId`, `AddressesFor` — per-chain, typed
-- `chains`, `robinhood`, `sepolia`, `base`, `arc`, `anubis`, `gully`, `elysium`, `deploymentBlock` —
+- `chains`, `robinhood`, `sepolia`, `base`, `arc`, `anubis`, `bsc`, `gully`, `elysium`, `deploymentBlock` —
   viem chain definitions
 - `supportedChainIds`, `isSupportedChain` — narrowing a plain `number`
 - `computeV3PoolAddress`, `computeV2PairAddress`, `sortTokens` — CREATE2 derivation
@@ -350,7 +362,8 @@ Release and mirroring instructions are in [PUBLISHING.md](https://github.com/ped
 
 A chain that is registered before its deploy is listed in `CHAINS` in `scripts/generate.mjs`
 with `pending: true` (Base went through these steps on 2026-09-27, Arc on 2026-10-02, Anubis
-on 2026-11-05, Gully Chain Testnet on 2026-11-06 and Kinetiq Elysium on 2026-11-28): a
+on 2026-11-05, Gully Chain Testnet on 2026-11-06, and Kinetiq Elysium and BNB Chain on
+2026-11-28): a
 missing `contracts/deployments/<id>.json` is skipped with a notice rather than failing the
 build. Once the deploy has written that record, take `pending` off and:
 
