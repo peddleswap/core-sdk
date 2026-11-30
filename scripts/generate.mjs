@@ -193,6 +193,16 @@ const ABI_TARGETS = {
   vestingWallet: "PeddleVestingWallet.sol/PeddleVestingWalletRevocable.json",
   // Each farm is Synthetix's StakingRewards, unchanged.
   farm: "StakingRewards.sol/StakingRewards.json",
+  // Multisend, single-token staking and V3 farms (docs/self-service-2.md), published on a
+  // chain once its record carries the key, like the farms above.
+  multisender: "PeddleMultisender.sol/PeddleMultisender.json",
+  stakingFactory: "PeddleStakingFactory.sol/PeddleStakingFactory.json",
+  // A fresh deploy of the same PeddleFarmDeployer source the farms use (DeployStakingFactory.s.sol).
+  stakingDeployer: "PeddleFarmDeployer.sol/PeddleFarmDeployer.json",
+  // Uniswap's UniswapV3Staker v1.0.2, unchanged. Its `factory()` returns the V3 pool deployer.
+  v3Staker: "UniswapV3Staker.sol/UniswapV3Staker.json",
+  // Not in any record: each staking pool is Synthetix's StakingRewards, like a farm.
+  stakingPool: "StakingRewards.sol/StakingRewards.json",
   // The pool itself is never in a deployment record -- pools are CREATE2-deployed per pair
   // -- but it is the contract an integrator reads most, so its ABI ships anyway.
   v3Pool: "PeddleSwapV3Pool.sol/PeddleSwapV3Pool.json",
