@@ -207,6 +207,10 @@ const ABI_TARGETS = {
   // (contracts/orbs-twap, see its NOTICE.md), so its artifacts sit beside contracts/out.
   twap: "../orbs-twap/out/TWAP.sol/TWAP.json",
   twapExchange: "../orbs-twap/out/UniswapV2Exchange.sol/UniswapV2Exchange.json",
+  // PeddleSwap's own adapter for V2, V3 and mixed routes, in the same forge project (not
+  // Orbs's, not audited; see that NOTICE.md). Published on a chain once its record carries
+  // `twapExchangeV3`.
+  twapExchangeV3: "../orbs-twap/out/SwapRouter02Exchange.sol/SwapRouter02Exchange.json",
   twapLens: "../orbs-twap/out/Lens.sol/Lens.json",
   // The pool itself is never in a deployment record -- pools are CREATE2-deployed per pair
   // -- but it is the contract an integrator reads most, so its ABI ships anyway.
