@@ -203,6 +203,11 @@ const ABI_TARGETS = {
   v3Staker: "UniswapV3Staker.sol/UniswapV3Staker.json",
   // Not in any record: each staking pool is Synthetix's StakingRewards, like a farm.
   stakingPool: "StakingRewards.sol/StakingRewards.json",
+  // Recurring buys: Orbs TWAP v1.8.0, unchanged, built in its own forge project
+  // (contracts/orbs-twap, see its NOTICE.md), so its artifacts sit beside contracts/out.
+  twap: "../orbs-twap/out/TWAP.sol/TWAP.json",
+  twapExchange: "../orbs-twap/out/UniswapV2Exchange.sol/UniswapV2Exchange.json",
+  twapLens: "../orbs-twap/out/Lens.sol/Lens.json",
   // The pool itself is never in a deployment record -- pools are CREATE2-deployed per pair
   // -- but it is the contract an integrator reads most, so its ABI ships anyway.
   v3Pool: "PeddleSwapV3Pool.sol/PeddleSwapV3Pool.json",

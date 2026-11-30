@@ -45,5 +45,8 @@ export { stakingFactoryAbi } from "./stakingFactoryAbi.js";
 export { stakingDeployerAbi } from "./stakingDeployerAbi.js";
 export { v3StakerAbi } from "./v3StakerAbi.js";
 export { stakingPoolAbi } from "./stakingPoolAbi.js";
+export { twapAbi } from "./twapAbi.js";
+export { twapExchangeAbi } from "./twapExchangeAbi.js";
+export { twapLensAbi } from "./twapLensAbi.js";
 export { v3PoolAbi } from "./v3PoolAbi.js";
 export { v2PairAbi } from "./v2PairAbi.js";
