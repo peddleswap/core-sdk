@@ -298,6 +298,12 @@ The vesting factory, the farm factory and what they create ship as `vestingFacto
 `StakingRewards`). Their addresses appear under `vestingFactory`, `farmFactory` and
 `farmDeployer` on each chain once deployed there.
 
+Multisend, single-token staking and V3 farms ship as `multisenderAbi`, `stakingFactoryAbi`,
+`stakingDeployerAbi`, `stakingPoolAbi` (each pool is Synthetix `StakingRewards`) and `v3StakerAbi`
+(Uniswap's `UniswapV3Staker` v1.0.2). Their addresses appear under `multisender`,
+`stakingFactory`, `stakingDeployer` and `v3Staker` on each chain once deployed there. The V3
+staker's `factory()` returns PeddleSwap's V3 pool deployer, not the V3 factory.
+
 ## Indexing Robinhood Chain
 
 Two things will cost you a day if nobody tells you.
