@@ -251,9 +251,11 @@ describe("addresses", () => {
     expect(addresses[56]).not.toHaveProperty("tokenFactory");
     expect(addresses[56]).not.toHaveProperty("launchpadFee");
     // The same deployer sent the same transactions from the same nonce on Kinetiq Elysium,
-    // so every PeddleSwap contract has the same address on both; only the wrapped native differs.
+    // so every PeddleSwap contract from that first run has the same address on both; only the
+    // wrapped native differs. The recurring-buys contracts (twap*) were deployed on 2026-11-30,
+    // by which time the two nonces had moved apart, so those three differ.
     for (const [key, value] of Object.entries(addresses[56])) {
-      if (key === "weth9") continue;
+      if (key === "weth9" || key.startsWith("twap")) continue;
       expect((addresses[99901] as Record<string, string>)[key], key).toBe(value);
     }
     expect(addresses[99901].weth9).not.toBe(addresses[56].weth9);
