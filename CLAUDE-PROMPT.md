@@ -30,7 +30,7 @@ SETUP
 
 CHAINS - support all of them, never hard-code one
 - Deployed: Robinhood Chain 4663, Base 8453, Arc 5042, Anubis Chain 6714, BNB Chain 56,
-  Kinetiq Elysium 99901 (the last two from SDK 0.2.0), and two testnets,
+  Kinetiq Elysium 99901 (the last two from SDK 0.2.1), and two testnets,
   Sepolia 11155111 and Gully Chain Testnet 485590 (`chains[id].testnet` is true on those:
   label them as testnets and keep them apart from the mainnets). Iterate `supportedChainIds` instead of listing ids, so a chain added in a later
   SDK version works without code changes. `chains` can name a chain before its contracts are there;
