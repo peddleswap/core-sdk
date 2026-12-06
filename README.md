@@ -119,7 +119,7 @@ like Base. If you index it or measure time on it, see
 [Indexing Gully Chain Testnet](#indexing-gully-chain-testnet) first.
 
 BNB Chain (`56`, gas in BNB) and Kinetiq Elysium (`99901`, gas in HYPE) were deployed on
-2026-11-28 and ship from **0.2.1**: `addresses[56]` and `addresses[99901]` carry their
+2026-11-28 and ship from **0.2.2**: `addresses[56]` and `addresses[99901]` carry their
 contracts, `isSupportedChain` returns `true` for both, and `bsc` is a new export. The gas
 coin is an ordinary native coin on both, wrapped 1:1 by `weth9` (WBNB on BNB Chain, WHYPE on
 Elysium), so they are used like Base. Two things to know:
@@ -129,7 +129,7 @@ Elysium), so they are used like Base. Two things to know:
   endpoints in `chains[56]`, only the first serves `eth_getLogs`, and only for recent blocks.
 
 Why a minor version: up to 0.1.4, `chains` and `elysium` named a different chain, Elysium
-`1339` (PYR), which never had addresses here and was dropped on 2026-11-28. From 0.2.1
+`1339` (PYR), which never had addresses here and was dropped on 2026-11-28. From 0.2.2
 `elysium` is Kinetiq Elysium (`99901`).
 
 ## Integrating with Claude
